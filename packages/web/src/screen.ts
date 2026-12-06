@@ -59,6 +59,7 @@ import {
   formLegion,
   maxLegionSoldiers,
   drawLegionNameSuggestions,
+  findLegion,
   moveLegion,
   recallLegion,
 } from '@emperor/core';
@@ -409,7 +410,7 @@ type DeployScreen = Extract<Screen, { screen: 'deploy' }>;
 export function selectLegion(screen: Screen, legionId: string | null): Screen {
   if (screen.screen !== 'deploy') return screen;
   if (legionId === null) return { screen: 'deploy', state: screen.state };
-  return screen.state.army.legions.some((l) => l.id === legionId) ? { ...screen, legion: legionId } : screen;
+  return findLegion(screen.state, legionId) ? { ...screen, legion: legionId } : screen;
 }
 
 export function moveSelectedLegion(screen: Screen, regions: readonly RegionData[], regionId: string): Screen {
@@ -423,7 +424,7 @@ export function recallSelectedLegion(screen: Screen, regions: readonly RegionDat
   const outcome = recallLegion(screen.state, regions, screen.legion);
   if (!outcome.ok) return screen;
   const next: DeployScreen = { ...screen, state: outcome.state };
-  if (!outcome.state.army.legions.some((l) => l.id === screen.legion)) delete next.legion;
+  if (!findLegion(outcome.state, screen.legion)) delete next.legion;
   return next;
 }
 

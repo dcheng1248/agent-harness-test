@@ -357,7 +357,7 @@ export function renderDeployScreen(screen: Of<'deploy'>, text: UiText, game: Gam
   const panel =
     state.army.legions.length === 0
       ? `<p id="deploy-empty">${text.noLegions}</p>`
-      : legion !== undefined && state.army.legions.some((l) => l.id === legion)
+      : legion !== undefined && findLegion(state, legion)
       ? renderLegionPanel(state, legion, text, game)
       : `<p id="deploy-hint">${text.deployHint}</p>`;
   const map = renderWorldMap(state, text, game, legion === undefined ? { kind: 'deploy', moves } : { kind: 'deploy', legion, moves }, panel);

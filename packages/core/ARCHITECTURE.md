@@ -375,6 +375,7 @@ function maxLegionSoldiers(state: Pick<GameState, 'army'>): number;
 function isValidLegionName(name: string): boolean;
 function drawLegionNameSuggestions(state: Pick<GameState, 'rngState' | 'army'>, pool: readonly string[], count?: number): string[];
 function stationedLegion(state: Pick<GameState, 'army'>, regionId: string): Legion | undefined;
+function findLegion(state: Pick<GameState, 'army'>, legionId: string): Legion | undefined;
 function canFormLegion(state: GameState, regions: readonly RegionData[]): boolean;
 function formLegion(state: GameState, regions: readonly RegionData[], generalId: string, count: number, name: string): LegionOutcome;
 function legionMoves(state: GameState, regions: readonly RegionData[], legionId: string): string[];

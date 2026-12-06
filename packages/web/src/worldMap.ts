@@ -46,16 +46,17 @@ export function renderWorldMap(state: GameState, text: UiText, game: GameText, m
         .map((legion) => marker(legion, text, mode))
         .join('');
       const name = escapeHtml(found.entry.name);
+      const body = `<span class="cell-name">${name}</span><span class="cell-sub">${mark}</span><span class="cell-legions">${markers}</span>`;
       if (mode.kind === 'atlas') {
         const selected = found.state.id === mode.region;
         cells.push(
-          `<button type="button" class="map-cell${selected ? ' selected' : ''}" data-region="${id}" aria-pressed="${selected}" style="${place}${background}">${name}${mark}${markers}</button>`,
+          `<button type="button" class="map-cell${selected ? ' selected' : ''}" data-region="${id}" aria-pressed="${selected}" style="${place}${background}">${body}</button>`,
         );
       } else {
         const dest = mode.moves.includes(found.state.id);
         const move = dest ? `<button type="button" class="move-here" data-move-to="${id}">${text.moveButton}</button>` : '';
         cells.push(
-          `<div class="map-cell${dest ? ' is-destination' : ''}" data-cell="${id}" style="${place}${background}">${name}${mark}${markers}${move}</div>`,
+          `<div class="map-cell${dest ? ' is-destination' : ''}" data-cell="${id}" style="${place}${background}">${body}${move}</div>`,
         );
       }
     }
