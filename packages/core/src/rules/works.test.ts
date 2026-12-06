@@ -51,12 +51,12 @@ function ok(outcome: { ok: boolean; state: GameState }): GameState {
 }
 
 describe("UC-CORE-019 freePopulation and maxRecruit", () => {
-  it("UC-CORE-019 free population is player 人口 minus 工匠 and soldiers, never negative", () => {
+  it("UC-CORE-019a free population is player 人口 minus 工匠 and soldiers, never negative", () => {
     expect(freePopulation(court())).toBe(30480000);
     expect(freePopulation(withArtisans(court(), 500000))).toBe(29980000);
     expect(freePopulation(withArtisans(court(), 40000000))).toBe(0);
   });
-  it("UC-CORE-019 maxRecruit is 1% rounded to the nearest step, halves up", () => {
+  it("UC-CORE-019b maxRecruit is 1% rounded to the nearest step, halves up", () => {
     expect(maxRecruit(court())).toBe(300000);
     expect(maxRecruit(withPopulation(court(), 30499999))).toBe(300000);
     expect(maxRecruit(withPopulation(court(), 4999))).toBe(0);
@@ -64,43 +64,43 @@ describe("UC-CORE-019 freePopulation and maxRecruit", () => {
 });
 
 describe("UC-CORE-019 canRecruit", () => {
-  it("UC-CORE-019 is true in court", () => {
+  it("UC-CORE-019c is true in court", () => {
     expect(canRecruit(court())).toBe(true);
   });
-  it("UC-CORE-019 is false on the map, when dead, after use, or with nothing to recruit", () => {
+  it("UC-CORE-019c is false on the map, when dead, after use, or with nothing to recruit", () => {
     expect(canRecruit({ ...court(), location: "map" })).toBe(false);
     expect(canRecruit(court({ dead: true }))).toBe(false);
     const used = ok(recruitArtisans(court(), 10000));
     expect(canRecruit(used)).toBe(false);
     expect(canRecruit(withPopulation(court(), 4999))).toBe(false);
   });
-  it("UC-CORE-019 is true again the next turn", () => {
+  it("UC-CORE-019c is true again the next turn", () => {
     const used = ok(recruitArtisans(court(), 10000));
     expect(canRecruit({ ...used, turn: used.turn + 1 })).toBe(true);
   });
 });
 
 describe("UC-CORE-019 recruitArtisans", () => {
-  it("UC-CORE-019 adds 工匠, stamps the turn and keeps the rng", () => {
+  it("UC-CORE-019d adds 工匠, stamps the turn and keeps the rng", () => {
     const s = court();
     const next = ok(recruitArtisans(s, 300000));
     expect(next.works.artisans).toBe(300000);
     expect(next.works.recruitedTurn).toBe(s.turn);
     expect(next.rngState).toBe(s.rngState);
   });
-  it("UC-CORE-019 rejects on the map", () => {
+  it("UC-CORE-019e rejects on the map", () => {
     const s = { ...court(), location: "map" as const };
     const out = recruitArtisans(s, 10000);
     expect(out).toEqual({ ok: false, reason: "not-in-court", state: s });
     expect(out.state).toBe(s);
   });
-  it("UC-CORE-019 rejects a second use", () => {
+  it("UC-CORE-019e rejects a second use", () => {
     const used = ok(recruitArtisans(court(), 10000));
     const out = recruitArtisans(used, 10000);
     expect(out.ok === false && out.reason).toBe("already-used");
     expect(out.state).toBe(used);
   });
-  it("UC-CORE-019 rejects invalid counts", () => {
+  it("UC-CORE-019e rejects invalid counts", () => {
     const s = court();
     for (const count of [0, 5000, 15000, 320000, -10000, NaN]) {
       const out = recruitArtisans(s, count);
@@ -112,12 +112,12 @@ describe("UC-CORE-019 recruitArtisans", () => {
 
 describe("UC-CORE-019 releaseArtisans", () => {
   const base = () => withArtisans(court(), 100000, { small: 30000 });
-  it("UC-CORE-019 releases idle 工匠 only", () => {
+  it("UC-CORE-019f releases idle 工匠 only", () => {
     const next = ok(releaseArtisans(base(), 70000));
     expect(next.works.artisans).toBe(30000);
     expect(next.works.buildings[0]?.assigned).toBe(30000);
   });
-  it("UC-CORE-019 rejects invalid counts", () => {
+  it("UC-CORE-019g rejects invalid counts", () => {
     const s = base();
     for (const count of [80000, 0, 5000]) {
       const out = releaseArtisans(s, count);
@@ -125,11 +125,11 @@ describe("UC-CORE-019 releaseArtisans", () => {
       expect(out.state).toBe(s);
     }
   });
-  it("UC-CORE-019 rejects on the map", () => {
+  it("UC-CORE-019g rejects on the map", () => {
     const out = releaseArtisans({ ...base(), location: "map" }, 10000);
     expect(out.ok === false && out.reason).toBe("not-in-court");
   });
-  it("UC-CORE-019 can be used twice in one 早朝", () => {
+  it("UC-CORE-019f can be used twice in one 早朝", () => {
     const next = ok(releaseArtisans(ok(releaseArtisans(base(), 10000)), 10000));
     expect(next.works.artisans).toBe(80000);
   });
@@ -137,7 +137,7 @@ describe("UC-CORE-019 releaseArtisans", () => {
 
 describe("UC-CORE-020 assignArtisans", () => {
   const base = () => withArtisans(court(), 100000);
-  it("UC-CORE-020 assigns idle 工匠 to buildings and re-assigns", () => {
+  it("UC-CORE-020c assigns idle 工匠 to buildings and re-assigns", () => {
     let s = ok(assignArtisans(base(), "small", 30000));
     s = ok(assignArtisans(s, "large", 70000));
     expect(idleArtisans(s)).toBe(0);
@@ -147,7 +147,7 @@ describe("UC-CORE-020 assignArtisans", () => {
     s = ok(assignArtisans(s, "large", 50000));
     expect(idleArtisans(s)).toBe(20000);
   });
-  it("UC-CORE-020 assigning 0 keeps progress", () => {
+  it("UC-CORE-020c assigning 0 keeps progress", () => {
     const s = base();
     const progressed: GameState = {
       ...s,
@@ -156,7 +156,7 @@ describe("UC-CORE-020 assignArtisans", () => {
     const next = ok(assignArtisans(progressed, "small", 0));
     expect(next.works.buildings[0]).toMatchObject({ progress: 10000, assigned: 0 });
   });
-  it("UC-CORE-020 rejects in order", () => {
+  it("UC-CORE-020d rejects in order", () => {
     const s = base();
     const reason = (o: WorksOutcome) => (o.ok ? "ok" : o.reason);
     expect(reason(assignArtisans({ ...s, location: "map" }, "nope", -1))).toBe("not-in-court");
@@ -177,13 +177,13 @@ describe("UC-CORE-020 buildingStatus and halfSeasonsToFinish", () => {
     progress,
     assigned,
   });
-  it("UC-CORE-020 status", () => {
+  it("UC-CORE-020b status", () => {
     expect(buildingStatus(b(0, 0))).toBe("not-started");
     expect(buildingStatus(b(0, 10000))).toBe("in-progress");
     expect(buildingStatus(b(10000, 0))).toBe("in-progress");
     expect(buildingStatus(b(100000, 0))).toBe("completed");
   });
-  it("UC-CORE-020 half-seasons to finish", () => {
+  it("UC-CORE-020b half-seasons to finish", () => {
     expect(halfSeasonsToFinish(b(30000, 20000))).toBe(4);
     expect(halfSeasonsToFinish(b(30000, 0))).toBeNull();
     expect(halfSeasonsToFinish(b(100000, 0))).toBeNull();
@@ -191,7 +191,7 @@ describe("UC-CORE-020 buildingStatus and halfSeasonsToFinish", () => {
 });
 
 describe("UC-CORE-020 advanceBuildings", () => {
-  it("UC-CORE-020 adds assignment, caps at required and reports completions in order", () => {
+  it("UC-CORE-020e adds assignment, caps at required and reports completions in order", () => {
     const input: BuildingState[] = [
       { id: "a", required: 30000, progress: 20000, assigned: 20000 },
       { id: "b", required: 100000, progress: 0, assigned: 10000 },

@@ -8,7 +8,7 @@ describe('regions', () => {
   const byOwner = (o: string) => regions.filter((r) => r.owner === o);
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-  it('UC-CONTENT-001 has 9 home regions first, then 28 in total grouped by nation', () => {
+  it('UC-CONTENT-001a UC-CONTENT-001b has 9 home regions first, then 28 in total grouped by nation', () => {
     expect(regions.slice(0, 9).map((r) => r.name)).toEqual([
       '關中', '河東', '河北', '中原', '山東', '江南', '荊楚', '巴蜀', '嶺南',
     ]);
@@ -23,11 +23,11 @@ describe('regions', () => {
     const idx = regions.slice(9).map((r) => order.indexOf(r.owner));
     for (let i = 1; i < idx.length; i++) expect(idx[i]).toBeGreaterThanOrEqual(idx[i - 1]!);
   });
-  it('UC-CONTENT-001 IDs and names are unique', () => {
+  it('UC-CONTENT-001c IDs and names are unique', () => {
     expect(new Set(regions.map((r) => r.id)).size).toBe(28);
     expect(new Set(regions.map((r) => r.name)).size).toBe(28);
   });
-  it('UC-CONTENT-001 no two regions share a cell and cells are non-negative integers', () => {
+  it('UC-CONTENT-001c no two regions share a cell and cells are non-negative integers', () => {
     expect(new Set(regions.map((r) => `${r.cell.x},${r.cell.y}`)).size).toBe(28);
     for (const r of regions) {
       for (const v of [r.cell.x, r.cell.y]) {
@@ -36,7 +36,7 @@ describe('regions', () => {
       }
     }
   });
-  it('UC-CONTENT-001 each nation forms one connected block', () => {
+  it('UC-CONTENT-001e each nation forms one connected block', () => {
     for (const n of gameText.nations) {
       const own = byOwner(n.id);
       const seen = new Set([own[0]!.id]);
@@ -52,14 +52,14 @@ describe('regions', () => {
       expect(seen.size, n.name).toBe(own.length);
     }
   });
-  it('UC-CONTENT-001 高麗 shares no edge with a home region', () => {
+  it('UC-CONTENT-001e 高麗 shares no edge with a home region', () => {
     for (const r of byOwner('goryeo')) {
       for (const id of regionNeighbours(regions, r.id)) {
         expect(regions.find((o) => o.id === id)!.owner).not.toBe(PLAYER_OWNER);
       }
     }
   });
-  it('UC-CONTENT-001 foreign regions sit in rough real geography', () => {
+  it('UC-CONTENT-001e foreign regions sit in rough real geography', () => {
     const homeX = home.map((r) => r.cell.x);
     const homeY = home.map((r) => r.cell.y);
     for (const r of byOwner('khitan')) expect(r.cell.y).toBeLessThan(Math.min(...homeY));
@@ -74,7 +74,7 @@ describe('regions', () => {
       expect(r.cell.y).toBeGreaterThan(mean(homeY));
     }
   });
-  it('UC-CONTENT-001 foreign stats stay within the home range and 人口 averages lower', () => {
+  it('UC-CONTENT-001d foreign stats stay within the home range and 人口 averages lower', () => {
     const foreign = regions.filter((r) => r.owner !== PLAYER_OWNER);
     for (const key of ['morale', 'prosperity'] as const) {
       const vals = home.map((r) => r.start[key]);
@@ -85,7 +85,7 @@ describe('regions', () => {
     }
     expect(mean(foreign.map((r) => r.start.population))).toBeLessThan(mean(home.map((r) => r.start.population)));
   });
-  it('UC-CONTENT-001 only 關中 is the capital, and starting values are in range', () => {
+  it('UC-CONTENT-001a UC-CONTENT-001d only 關中 is the capital, and starting values are in range', () => {
     expect(gameText.regions.filter((r) => r.capital).map((r) => r.id)).toEqual(['guanzhong']);
     for (const r of gameText.regions) {
       expect(r.start.morale).toBeGreaterThanOrEqual(0);
@@ -96,10 +96,10 @@ describe('regions', () => {
       expect(Number.isInteger(r.start.population)).toBe(true);
     }
   });
-  it('UC-CONTENT-001 the starting regions yield 547437 taels per collection', () => {
+  it('UC-CONTENT-001f the starting regions yield 547437 taels per collection', () => {
     expect(gameText.regions.filter((r) => r.owner === PLAYER_OWNER).reduce((sum, r) => sum + regionTax(r.start), 0)).toBe(547437);
   });
-  it('UC-CONTENT-002 region IDs never equal a 部 or central post ID', () => {
+  it('UC-CONTENT-002c region IDs never equal a 部 or central post ID', () => {
     const reserved: readonly string[] = [...MINISTRY_DEPARTMENT_IDS, ...CENTRAL_POST_IDS];
     for (const r of gameText.regions) expect(reserved).not.toContain(r.id);
   });

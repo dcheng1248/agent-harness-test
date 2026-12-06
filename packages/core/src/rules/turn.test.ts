@@ -32,7 +32,7 @@ function act(state: GameState, palace: PalaceId, action: ActionId) {
 }
 
 describe("palaces", () => {
-  it("UC-CORE-012 palaces in map order; 崇文館 offers study then arts; 御花園 offers nothing", () => {
+  it("UC-CORE-012a palaces in map order; 崇文館 offers study then arts; 御花園 offers nothing", () => {
     expect(PALACE_IDS).toEqual(["chongwen", "yuhuayuan", "yanwu", "yangxin", "xuanzheng"]);
     expect(CATALOG.palaces.xuanzheng.actions).toEqual([]);
     expect(CATALOG.palaces.chongwen.actions).toEqual(["study", "arts"]);
@@ -46,7 +46,7 @@ describe("palaces", () => {
 });
 
 describe("宣政殿", () => {
-  it("UC-CORE-003 宣政殿 opens only at 朝; leaving moves the clock to 午", () => {
+  it("UC-CORE-003a UC-CORE-003b 宣政殿 opens only at 朝; leaving moves the clock to 午", () => {
     const dawn = makeState();
     expect(canEnterPalace(dawn, "xuanzheng")).toBe(true);
     const inside = enterPalace(dawn, "xuanzheng");
@@ -62,7 +62,7 @@ describe("宣政殿", () => {
       expect(enterPalace(s, "xuanzheng")).toBe(s);
     }
   });
-  it("UC-CORE-003 UC-CORE-023 leaving after 祭祀 moves the clock to 夕", () => {
+  it("UC-CORE-003c UC-CORE-023c leaving after 祭祀 moves the clock to 夕", () => {
     const held = holdSacrifice(enterPalace(makeState(), "xuanzheng"));
     if (!held.ok) throw new Error("rejected");
     const out = returnToMap(held.state);
@@ -72,12 +72,12 @@ describe("宣政殿", () => {
     expect(next.state.actionPoint).toBe(3);
     expect(next.turnEnd).toBeNull();
   });
-  it("UC-CORE-003 a 祭祀 earlier this year does not spend 午", () => {
+  it("UC-CORE-003c a 祭祀 earlier this year does not spend 午", () => {
     const s = makeState({ turn: 2, rites: { sacrificeTurn: 0 } });
     const out = returnToMap(enterPalace(s, "xuanzheng"));
     expect(out.actionPoint).toBe(1);
   });
-  it("UC-CORE-012 other palaces open at every action point; canEnterPalace refuses when dead, off the map or unknown", () => {
+  it("UC-CORE-012b other palaces open at every action point; canEnterPalace refuses when dead, off the map or unknown", () => {
     for (const actionPoint of [0, 1, 2, 3])
       for (const p of ["chongwen", "yuhuayuan", "yanwu", "yangxin"] as const)
         expect(canEnterPalace(makeState({ actionPoint }), p)).toBe(true);
@@ -89,7 +89,7 @@ describe("宣政殿", () => {
 });
 
 describe("moving", () => {
-  it("UC-CORE-012 moving between the map and palaces uses no action point", () => {
+  it("UC-CORE-012c moving between the map and palaces uses no action point", () => {
     const start = makeState();
     const inPalace = enterPalace(start, "chongwen");
     expect(inPalace.location).toBe("chongwen");
@@ -106,7 +106,7 @@ describe("moving", () => {
 });
 
 describe("takeAction", () => {
-  it("UC-CORE-012 rejects actions on the map, not offered, not allowed now, or when dead", () => {
+  it("UC-CORE-012d rejects actions on the map, not offered, not allowed now, or when dead", () => {
     const onMap = makeState();
     expect(takeAction(onMap, "study")).toEqual({
       ok: false,
@@ -140,7 +140,7 @@ describe("takeAction", () => {
     });
   });
 
-  it("UC-CORE-012 an action applies its effect with variance, returns to the map and uses the action point", () => {
+  it("UC-CORE-012e an action applies its effect with variance, returns to the map and uses the action point", () => {
     const start = makeState({ stats: baseStats });
     const outcome = act(start, "chongwen", "study");
     const learning = outcome.changes.find((c) => c.stat === "learning");
@@ -155,12 +155,12 @@ describe("takeAction", () => {
     expect(outcome.turnEnd).toBeNull();
   });
 
-  it("UC-CORE-012 the same state and action give the same result", () => {
+  it("UC-CORE-012e the same state and action give the same result", () => {
     const state = enterPalace(makeState({ stats: baseStats }), "chongwen");
     expect(takeAction(state, "study")).toEqual(takeAction(state, "study"));
   });
 
-  it("UC-CORE-012 stats are clamped and the applied change is reported", () => {
+  it("UC-CORE-012e stats are clamped and the applied change is reported", () => {
     const high = act(
       makeState({ stats: { ...baseStats, learning: 99 } }),
       "chongwen",
@@ -178,7 +178,7 @@ describe("takeAction", () => {
     expect(full.changes.find((c) => c.stat === "health")).toBeUndefined();
   });
 
-  it("UC-CORE-012 the 4th action ends the turn", () => {
+  it("UC-CORE-012f the 4th action ends the turn", () => {
     let state = makeState({ stats: baseStats });
     const summed = { health: 0, learning: 0, arts: 0, resolve: 0 };
     let last = act(state, "chongwen", "study");
@@ -204,7 +204,7 @@ describe("takeAction", () => {
     expect(last.turnEnd?.totals).toEqual(expected);
   });
 
-  it("UC-CORE-012 8 turns move the year and age forward", () => {
+  it("UC-CORE-012f 8 turns move the year and age forward", () => {
     let state = makeState({ stats: baseStats });
     for (let i = 0; i < 32; i += 1) state = act(state, "yangxin", "rest").state;
     expect(state.turn).toBe(8);
@@ -215,7 +215,7 @@ describe("takeAction", () => {
 });
 
 describe("aging and death", () => {
-  it("UC-CORE-013 no aging before 40", () => {
+  it("UC-CORE-013a no aging before 40", () => {
     const out = act(
       makeState({ stats: baseStats, turn: 191, actionPoint: 3 }),
       "yangxin",
@@ -224,7 +224,7 @@ describe("aging and death", () => {
     expect(out.turnEnd?.aging).toBe(0);
   });
 
-  it("UC-CORE-013 aging starts at 40 and grows with age", () => {
+  it("UC-CORE-013a aging starts at 40 and grows with age", () => {
     const at40 = act(
       makeState({ stats: baseStats, turn: 192, actionPoint: 3 }),
       "chongwen",
@@ -244,7 +244,7 @@ describe("aging and death", () => {
     expect(at45.turnEnd?.aging).toBe(2);
   });
 
-  it("UC-CORE-013 death when 健康 reaches 0 after an action", () => {
+  it("UC-CORE-013b death when 健康 reaches 0 after an action", () => {
     const out = act(
       makeState({ stats: { ...baseStats, health: 1 } }),
       "chongwen",
@@ -260,7 +260,7 @@ describe("aging and death", () => {
     if (!later.ok) expect(later.reason).toBe("dead");
   });
 
-  it("UC-CORE-013 death from aging at the end of a turn", () => {
+  it("UC-CORE-013b death from aging at the end of a turn", () => {
     const out = act(
       makeState({
         stats: { ...baseStats, health: 1 },
@@ -286,7 +286,7 @@ describe("economy at turn end", () => {
     },
   ];
 
-  it("UC-CORE-015 the 4th action settles the economy into the next half-season", () => {
+  it("UC-CORE-015a the 4th action settles the economy into the next half-season", () => {
     let state = createInitialState(1, "承平", FIXTURE, TEST_NAMES);
     let last = act(state, "yangxin", "rest");
     state = last.state;
@@ -300,7 +300,7 @@ describe("economy at turn end", () => {
     expect(state.nation.treasury).toBe(370000);
   });
 
-  it("UC-CORE-015 the summary of 夏下 reports the 秋上 tax", () => {
+  it("UC-CORE-015c the summary of 夏下 reports the 秋上 tax", () => {
     let state = createInitialState(1, "承平", FIXTURE, TEST_NAMES);
     let last = act(state, "yangxin", "rest");
     state = last.state;
@@ -312,7 +312,7 @@ describe("economy at turn end", () => {
     expect(last.turnEnd?.economy.taxIncome).toBeGreaterThan(0);
   });
 
-  it("UC-CORE-013 dying of age skips the economy", () => {
+  it("UC-CORE-013b dying of age skips the economy", () => {
     const state = makeState({
       ...createInitialState(1, "承平", FIXTURE, TEST_NAMES),
       stats: { ...baseStats, health: 1 },
@@ -355,7 +355,7 @@ describe("works at turn end", () => {
     };
   }
 
-  it("UC-CORE-020 progress is added, completions reported and wages paid", () => {
+  it("UC-CORE-020e progress is added, completions reported and wages paid", () => {
     const out = act(worked(), "yangxin", "rest");
     expect(out.turnEnd?.completed).toEqual(["small"]);
     expect(out.turnEnd?.economy.wages).toBe(50000);
@@ -365,7 +365,7 @@ describe("works at turn end", () => {
     ]);
   });
 
-  it("UC-CORE-020 dying of age pays no wages and makes no progress", () => {
+  it("UC-CORE-020f dying of age pays no wages and makes no progress", () => {
     const state = worked({ stats: { ...baseStats, health: 1 }, turn: 399 });
     const out = act(state, "yanwu", "riding");
     expect(out.state.dead).toBe(true);
@@ -391,7 +391,7 @@ describe("tax level in the turn loop", () => {
     return { last, state };
   }
 
-  it("UC-CORE-021 the turn loop collects at the current level", () => {
+  it("UC-CORE-021c the turn loop collects at the current level", () => {
     const start = {
       ...createInitialState(1, "承平", FIXTURE, TEST_NAMES),
       turn: 3,
@@ -405,7 +405,7 @@ describe("tax level in the turn loop", () => {
     expect(state.regions[1]?.stats.morale).toBe(60);
   });
 
-  it("UC-CORE-021 the turn loop moves 民心 by the level outside collections", () => {
+  it("UC-CORE-021d the turn loop moves 民心 by the level outside collections", () => {
     const start = {
       ...createInitialState(1, "承平", FIXTURE, TEST_NAMES),
       turn: 1,
@@ -441,7 +441,7 @@ describe("drill training at turn end", () => {
     return { last, state };
   }
 
-  it("UC-CORE-025 training rises by 2 at each of 8 turn ends", () => {
+  it("UC-CORE-025d training rises by 2 at each of 8 turn ends", () => {
     let state = drilling(fresh());
     const trained: number[] = [];
     const reported: (number | null)[] = [];
@@ -454,7 +454,7 @@ describe("drill training at turn end", () => {
     expect(trained).toEqual([52, 54, 56, 58, 60, 62, 64, 66, 66]);
     expect(reported).toEqual([2, 2, 2, 2, 2, 2, 2, 2, null]);
   });
-  it("UC-CORE-025 training is capped", () => {
+  it("UC-CORE-025d training is capped", () => {
     let state = drilling(fresh(99));
     const first = playTurn(state);
     expect(first.state.army.training).toBe(100);
@@ -463,12 +463,12 @@ describe("drill training at turn end", () => {
     expect(second.state.army.training).toBe(100);
     expect(second.last.turnEnd?.training).toBe(0);
   });
-  it("UC-CORE-025 no drill reports null", () => {
+  it("UC-CORE-025d no drill reports null", () => {
     const { last, state } = playTurn(fresh());
     expect(last.turnEnd?.training).toBeNull();
     expect(state.army.training).toBe(50);
   });
-  it("UC-CORE-025 dying of age during a drill changes nothing", () => {
+  it("UC-CORE-025e dying of age during a drill changes nothing", () => {
     const base = drilling(fresh());
     const out = act(
       { ...base, stats: { ...baseStats, health: 1 }, turn: 399, actionPoint: 3, army: { ...base.army, drillStartTurn: 395 } },
@@ -479,7 +479,7 @@ describe("drill training at turn end", () => {
     expect(out.state.army.training).toBe(50);
     expect(out.turnEnd?.training).toBeNull();
   });
-  it("UC-CORE-025 conscripting during a drill dilutes at once", () => {
+  it("UC-CORE-024d conscripting during a drill dilutes at once", () => {
     const base = drilling({ ...fresh(60), army: { ...fresh(60).army, soldiers: 20000 } });
     const court = enterPalace({ ...base, location: "map" }, "xuanzheng");
     const conscripted = conscriptSoldiers(court, 10000);

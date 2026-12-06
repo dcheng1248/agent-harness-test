@@ -14,13 +14,13 @@ describe('content', () => {
     expect(uiText.startButton).toBe('登基');
   });
 
-  it('UC-CORE-011 offers 20 distinct valid 年號', () => {
+  it('UC-CORE-011a offers 20 distinct valid 年號', () => {
     expect(gameText.eraNamePool).toHaveLength(20);
     expect(new Set(gameText.eraNamePool).size).toBe(20);
     for (const name of gameText.eraNamePool) expect(isValidEraName(name)).toBe(true);
   });
 
-  it('UC-WEB-004 UC-WEB-006 palace text, background alt text, map alt and button lines', () => {
+  it('UC-WEB-004e UC-WEB-006a palace text, background alt text, map alt and button lines', () => {
     expect(gameText.palaces.chongwen).toEqual({ name: '崇文館', description: '藏經史典籍之所，學士在此侍講，亦可揮毫撫琴。', imageAlt: '崇文館內燈籠高懸，書畫長卷與案几羅列' });
     expect(gameText.palaces.yuhuayuan).toEqual({ name: '御花園', description: '奇石古木、花徑曲池，四時景致各異。', imageAlt: '御花園中曲池映橋，石燈佇立，桃花盛開' });
     expect(gameText.palaces.yanwu.imageAlt).toBe('演武場上廊柱環立，武人持槍演練');
@@ -49,7 +49,7 @@ describe('content', () => {
     for (const id of COURT_OPTION_IDS) expect(gameText.courtOptions[id].name).toMatch(han);
   });
 
-  it('UC-WEB-007 宣政殿, department and option text', () => {
+  it('UC-WEB-007b 宣政殿, department and option text', () => {
     expect(gameText.palaces.xuanzheng).toEqual({ name: '宣政殿', imageAlt: '宣政殿內蟠龍金柱林立，百官分列兩側，朝向御座' });
     expect(gameText.departments).toEqual({
       cabinet: { label: '內閣', name: '內閣' },
@@ -78,7 +78,7 @@ describe('content', () => {
     expect(uiText.notYetOpen).toBe('尚未開放');
   });
 
-  it('UC-WEB-008 official stat labels, post and appointment text', () => {
+  it('UC-WEB-008a official stat labels, post and appointment text', () => {
     expect(gameText.statLabels.administration).toBe('文治');
     expect(gameText.statLabels.military).toBe('武功');
     expect(gameText.statLabels.ambition).toBe('野心');
@@ -93,7 +93,7 @@ describe('content', () => {
     });
   });
 
-  it('UC-WEB-010 開科取士 text', () => {
+  it('UC-WEB-010b 開科取士 text', () => {
     expect(uiText).toMatchObject({
       examHeading: '開科取士',
       examPickColumn: '錄取',
@@ -106,7 +106,7 @@ describe('content', () => {
     });
   });
 
-  it('UC-WEB-011 UC-WEB-013 工部 text', () => {
+  it('UC-WEB-011a UC-WEB-013a 工部 text', () => {
     expect(uiText).toMatchObject({
       recruitHeading: '徵召工匠', releaseHeading: '遣散工匠', buildHeading: '營建工程', artisanTotalLabel: '工匠總數',
       idleArtisansLabel: '閒置工匠', freePopulationLabel: '可徵人口', recruitMaxLabel: '此次至多', personUnit: '人',
@@ -119,7 +119,7 @@ describe('content', () => {
     });
   });
 
-  it('UC-WEB-014 UC-WEB-015 UC-WEB-016 戶部 text', () => {
+  it('UC-WEB-014a UC-WEB-015a UC-WEB-016a 戶部 text', () => {
     expect(DEPARTMENTS.revenue.options.map((id) => gameText.courtOptions[id].name)).toEqual(['調整賦稅', '額外徵稅', '收支表']);
     expect(TAX_LEVEL_IDS.map((id) => gameText.taxLevels[id].name)).toEqual(['極輕', '輕', '平', '重', '極重']);
     expect(Object.keys(gameText.taxLevels)).toEqual([...TAX_LEVEL_IDS]);
@@ -127,7 +127,7 @@ describe('content', () => {
     expect(uiText.confirmLevy).toBe('徵收');
   });
 
-  it('UC-WEB-017 祭祀 text', () => {
+  it('UC-WEB-017a 祭祀 text', () => {
     expect(uiText.sacrificeUsed).toBe('本年已祭');
     expect(uiText.confirmSacrifice).toBe('舉行');
     expect(uiText.sacrificeBack).toBe('返回');

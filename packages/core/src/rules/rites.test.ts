@@ -31,7 +31,7 @@ function ok<T extends { ok: boolean; state: GameState }>(o: T): GameState {
 const morales = (s: GameState) => s.regions.map((r) => r.stats.morale);
 
 describe("holdSacrifice", () => {
-  it("UC-CORE-023 holdSacrifice costs 國庫 and records the turn", () => {
+  it("UC-CORE-023b holdSacrifice costs 國庫 and records the turn", () => {
     const start = court();
     const end = ok(holdSacrifice(start));
     expect(end.nation.treasury).toBe(start.nation.treasury - BALANCE.rites.sacrificeCost);
@@ -44,12 +44,12 @@ describe("holdSacrifice", () => {
     expect(end.location).toBe("xuanzheng");
   });
 
-  it("UC-CORE-023 may push 國庫 below 0", () => {
+  it("UC-CORE-023b may push 國庫 below 0", () => {
     const end = ok(holdSacrifice(court({ nation: { treasury: 10000 } })));
     expect(end.nation.treasury).toBe(10000 - BALANCE.rites.sacrificeCost);
   });
 
-  it("UC-CORE-023 once per reign year", () => {
+  it("UC-CORE-023a once per reign year", () => {
     const first = ok(holdSacrifice(court()));
     expect(canHoldSacrifice(first)).toBe(false);
     const again = holdSacrifice(first);
@@ -71,7 +71,7 @@ describe("holdSacrifice", () => {
     expect(sacrificedThisYear(court({ turn: 5, rites: { sacrificeTurn: null } }))).toBe(false);
   });
 
-  it("UC-CORE-023 rejections", () => {
+  it("UC-CORE-023d rejections", () => {
     const map = base();
     expect(holdSacrifice(map)).toMatchObject({ ok: false, reason: "not-in-court" });
     const dead = court({ dead: true });
@@ -81,7 +81,7 @@ describe("holdSacrifice", () => {
     for (const s of [map, dead, heldOut]) expect(canHoldSacrifice(s)).toBe(false);
   });
 
-  it("UC-CORE-023 bankruptcy applies as usual", () => {
+  it("UC-CORE-023b bankruptcy applies as usual", () => {
     const run = (hold: boolean, treasury: number): GameState => {
       let s = court({ nation: { treasury } });
       if (hold) s = ok(holdSacrifice(s));

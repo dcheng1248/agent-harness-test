@@ -3,7 +3,7 @@ import { PALACE_IDS } from '@emperor/core';
 import { PALACE_ANCHORS } from './palaceMap';
 
 describe('palace map anchors', () => {
-  it('UC-WEB-004 every palace has an anchor inside the image', () => {
+  it('UC-WEB-004c every palace has an anchor inside the image', () => {
     expect(Object.keys(PALACE_ANCHORS).sort()).toEqual([...PALACE_IDS].sort());
     for (const id of PALACE_IDS) {
       const { x, y } = PALACE_ANCHORS[id];
@@ -14,7 +14,7 @@ describe('palace map anchors', () => {
     }
   });
 
-  it('UC-WEB-004 palace buttons do not overlap', () => {
+  it('UC-WEB-004c palace buttons do not overlap', () => {
     expect(PALACE_ANCHORS.xuanzheng).toEqual({ x: 50, y: 50 });
     for (const a of PALACE_IDS) {
       for (const b of PALACE_IDS) {

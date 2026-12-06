@@ -30,11 +30,11 @@ function held(state: GameState, notables: readonly NotableData[] = [], names = T
 }
 
 describe("UC-CORE-018 exam years", () => {
-  it("UC-CORE-018 isExamYear is true for the first year of each cycle", () => {
+  it("UC-CORE-018a isExamYear is true for the first year of each cycle", () => {
     for (const t of [0, 7, 24, 48]) expect(isExamYear({ turn: t })).toBe(true);
     for (const t of [8, 16, 47]) expect(isExamYear({ turn: t })).toBe(false);
   });
-  it("UC-CORE-018 nextExamYear is the first exam year after the current one", () => {
+  it("UC-CORE-018a nextExamYear is the first exam year after the current one", () => {
     expect(nextExamYear({ turn: 0 })).toBe(4);
     expect(nextExamYear({ turn: 8 })).toBe(4);
     expect(nextExamYear({ turn: 23 })).toBe(4);
@@ -43,14 +43,14 @@ describe("UC-CORE-018 exam years", () => {
 });
 
 describe("UC-CORE-018 canHoldExam", () => {
-  it("UC-CORE-018 is true in court in an exam year, false otherwise", () => {
+  it("UC-CORE-018b is true in court in an exam year, false otherwise", () => {
     expect(canHoldExam(atTurn(0))).toBe(true);
     expect(canHoldExam(atTurn(24))).toBe(true);
     expect(canHoldExam(atTurn(8))).toBe(false);
     expect(canHoldExam(returnToMap(atTurn(0)))).toBe(false);
     expect(canHoldExam({ ...atTurn(0), dead: true })).toBe(false);
   });
-  it("UC-CORE-018 is false for the rest of the reign year after holding, true in the next exam year", () => {
+  it("UC-CORE-018b is false for the rest of the reign year after holding, true in the next exam year", () => {
     const h = held(atTurn(0)).state;
     expect(canHoldExam(h)).toBe(false);
     expect(canHoldExam({ ...h, turn: 4 })).toBe(false);
@@ -59,7 +59,7 @@ describe("UC-CORE-018 canHoldExam", () => {
 });
 
 describe("UC-CORE-018 holdExam rejections", () => {
-  it("UC-CORE-018 rejects off court, off year and repeats, leaving the state untouched", () => {
+  it("UC-CORE-018c rejects off court, off year and repeats, leaving the state untouched", () => {
     const map = returnToMap(atTurn(0));
     expect(holdExam(map, [], TEST_NAMES)).toEqual({ ok: false, reason: "not-in-court", state: map });
     const off = atTurn(8);
@@ -78,7 +78,7 @@ describe("UC-CORE-018 holdExam rejections", () => {
 });
 
 describe("UC-CORE-018 holdExam candidates", () => {
-  it("UC-CORE-018 draws the configured number of unique, unreserved, unused names and stores them", () => {
+  it("UC-CORE-018d draws the configured number of unique, unreserved, unused names and stores them", () => {
     const names = { ...TEST_NAMES, reserved: ["甲春", "乙夏"] };
     for (let seed = 0; seed < 20; seed += 1) {
       const state = court({ rngState: seed });
@@ -94,14 +94,14 @@ describe("UC-CORE-018 holdExam candidates", () => {
       }
     }
   });
-  it("UC-CORE-018 the first slot burns the chance roll, then draws from the exam table", () => {
+  it("UC-CORE-018e the first slot burns the chance roll, then draws from the exam table", () => {
     const state = court({ rngState: 5 });
     const names = new Set(state.officials.map((o) => o.name));
     const first = held(state, []).candidates[0] as Candidate;
     const expected = drawOfficial(nextRandom(5).rngState, "", TEST_NAMES, names, BALANCE.exam.ordinary);
     expect(first).toEqual({ name: expected.official.name, stats: expected.official.stats, notable: null });
   });
-  it("UC-CORE-018 each ordinary candidate uses the exam table or the outlier table entirely", () => {
+  it("UC-CORE-018f each ordinary candidate uses the exam table or the outlier table entirely", () => {
     const within = (c: Candidate, t: typeof BALANCE.exam.ordinary) =>
       Object.entries(c.stats).every(([k, v]) => {
         const r = t[k as keyof typeof t];
@@ -111,7 +111,7 @@ describe("UC-CORE-018 holdExam candidates", () => {
       for (const c of held(court({ rngState: seed }), []).candidates)
         expect(within(c, BALANCE.exam.ordinary) || within(c, BALANCE.officials.outlier)).toBe(true);
   });
-  it("UC-CORE-018 only 文 and 文武 名臣 appear, unlocked, at most once each, never ones already at court", () => {
+  it("UC-CORE-018e only 文 and 文武 名臣 appear, unlocked, at most once each, never ones already at court", () => {
     let sawNotable = false;
     for (let seed = 0; seed < 50; seed += 1) {
       const out = held(court({ rngState: seed, stats: BRIGHT }), TEST_NOTABLES);
@@ -139,7 +139,7 @@ describe("UC-CORE-018 confirmExam", () => {
   const h = held(base, TEST_NOTABLES).state;
   const highest = Math.max(...h.officials.map((o) => Number(o.id.replace("official-", ""))));
 
-  it("UC-CORE-018 appends the picked candidates in order, deduped, as 賦閑", () => {
+  it("UC-CORE-018g appends the picked candidates in order, deduped, as 賦閑", () => {
     const out = confirmExam(h, [2, 0, 2]);
     expect(out.ok).toBe(true);
     if (!out.ok) return;
@@ -156,14 +156,14 @@ describe("UC-CORE-018 confirmExam", () => {
     expect(out.state.rngState).toBe(h.rngState);
     expect(canHoldExam(out.state)).toBe(false);
   });
-  it("UC-CORE-018 an empty pick list is allowed", () => {
+  it("UC-CORE-018g an empty pick list is allowed", () => {
     const out = confirmExam(h, []);
     expect(out.ok).toBe(true);
     if (!out.ok) return;
     expect(out.state.officials).toEqual(h.officials);
     expect(out.state.exam?.candidates).toBeNull();
   });
-  it("UC-CORE-018 rejects off court, missing candidates and unknown positions, state untouched", () => {
+  it("UC-CORE-018h rejects off court, missing candidates and unknown positions, state untouched", () => {
     const cases: [GameState, number[], string][] = [
       [returnToMap(h), [0], "not-in-court"],
       [{ ...h, exam: null }, [0], "no-candidates"],
@@ -182,7 +182,7 @@ describe("UC-CORE-018 confirmExam", () => {
     const done = confirmExam(h, [0]).state;
     expect(confirmExam(done, [0]).ok).toBe(false);
   });
-  it("UC-CORE-018 a declined 名臣 can return in a later exam; a confirmed one cannot", () => {
+  it("UC-CORE-018i a declined 名臣 can return in a later exam; a confirmed one cannot", () => {
     let seed = -1;
     for (let r = 0; r < 500 && seed < 0; r += 1) {
       const e = held(court({ rngState: r, stats: BRIGHT }), [civil]);

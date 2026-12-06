@@ -18,31 +18,31 @@ const fx: readonly RegionData[] = Object.freeze([
 ]);
 
 describe("regionNeighbours", () => {
-  it("UC-CORE-014 returns orthogonal neighbours in input order, skipping diagonal and distant cells", () => {
+  it("UC-CORE-014e returns orthogonal neighbours in input order, skipping diagonal and distant cells", () => {
     expect(regionNeighbours(fx, "c")).toEqual(["n", "s", "w", "e"]);
   });
 
-  it("UC-CORE-014 excludes diagonal regions", () => {
+  it("UC-CORE-014e excludes diagonal regions", () => {
     expect(regionNeighbours(fx, "d")).toEqual(["n", "w"]);
   });
 
-  it("UC-CORE-014 finds a single neighbour for an edge region", () => {
+  it("UC-CORE-014e finds a single neighbour for an edge region", () => {
     expect(regionNeighbours(fx, "far")).toEqual(["e"]);
   });
 
-  it("UC-CORE-014 gives no neighbours for a lone region", () => {
+  it("UC-CORE-014f gives no neighbours for a lone region", () => {
     expect(regionNeighbours([region("x", 5, 5, PLAYER_OWNER), region("y", 7, 5, "foreign")], "x")).toEqual([]);
   });
 
-  it("UC-CORE-014 gives no neighbours for an unknown id", () => {
+  it("UC-CORE-014f gives no neighbours for an unknown id", () => {
     expect(regionNeighbours(fx, "nope")).toEqual([]);
   });
 
-  it("UC-CORE-014 does not mutate its input", () => {
+  it("UC-CORE-014e does not mutate its input", () => {
     expect(() => regionNeighbours(fx, "c")).not.toThrow();
   });
 
-  it("UC-CORE-014 is symmetric over every pair", () => {
+  it("UC-CORE-014e is symmetric over every pair", () => {
     for (const a of fx) {
       for (const b of fx) {
         expect(regionNeighbours(fx, a.id).includes(b.id)).toBe(regionNeighbours(fx, b.id).includes(a.id));
