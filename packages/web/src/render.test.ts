@@ -347,6 +347,17 @@ describe('game screens', () => {
       expect(cell(html, 'shangjing')).toContain('aria-pressed="true"');
       expect(html).not.toContain('atlas-hint');
       expect(atlas('guanzhong')).toContain('<dd id="region-owner">本朝</dd>');
+      expect(html).not.toContain('id="region-legions"');
+    });
+
+    it('UC-WEB-006 a selected region lists the 軍團 in it, tagging returning ones', () => {
+      const base = { id: 'legion-1', name: '征西', general: 'x', soldiers: 10000, training: 50, region: 'guanzhong', movedTurn: null, route: null };
+      const withLegions: GameState = {
+        ...state,
+        army: { ...state.army, legions: [base, { ...base, id: 'legion-2', name: '平南', route: ['guanzhong'] }] },
+      };
+      const html = renderAtlasScreen({ screen: 'atlas', state: withLegions, region: 'guanzhong' }, uiText, gameText);
+      expect(html).toContain(`<dt>${uiText.regionLegionsLabel}</dt><dd id="region-legions">征西軍、平南軍（${uiText.returningTag}）</dd>`);
     });
 
     it('UC-WEB-006 a state region unknown to content is not drawn and a content region missing from state is empty', () => {
@@ -1245,17 +1256,19 @@ describe('調兵遣將 screen', () => {
     expect(html).toContain('id="back-to-court"');
   });
 
-  it('UC-WEB-022 with 軍團 but none selected shows the hint', () => {
+  it('UC-WEB-022 with 軍團 but none selected shows the hint and no popup', () => {
     const html = render(deploy(formed));
+    expect(html).not.toContain('id="legion-dialog"');
     expect(html).toContain(`<p id="deploy-hint">${uiText.deployHint}</p>`);
     expect(html).not.toContain('id="deploy-empty"');
     expect(html).toContain('data-legion="legion-1"');
     expect(html).not.toContain('data-move-to');
   });
 
-  it('UC-WEB-022 a selected 軍團 in 京師 shows its panel, moves and 招回', () => {
+  it('UC-WEB-022 a selected 軍團 in 京師 shows a popup with its details, move buttons and 招回', () => {
     const html = render(deploy(formed, 'legion-1'));
-    expect(html).toContain('id="legion-panel"');
+    expect(html).toMatch(/<div id="legion-dialog"><section id="legion-panel" role="dialog" aria-modal="true" aria-labelledby="legion-panel-name">/);
+    expect(html.indexOf('id="legion-dialog"')).toBeGreaterThan(html.indexOf('id="deploy-map"'));
     expect(html).toMatch(/id="legion-panel-name">征西軍</);
     expect(html).toContain(`id="legion-general">${idle.name}<`);
     expect(html).toMatch(/id="legion-soldiers">[^<]*10,000/);
@@ -1264,8 +1277,9 @@ describe('調兵遣將 screen', () => {
     expect(html).toContain(`id="legion-status">${uiText.stationedStatus}<`);
     expect(html).toContain('id="move-hint"');
     expect(html).toContain('id="recall-hint"');
-    expect(html).toContain('data-move-to="zhongyuan"');
-    expect(html).toContain('data-move-to="bashu"');
+    expect(html).toContain(`<button type="button" data-move-to="zhongyuan">${uiText.moveButton}中原</button>`);
+    expect(html).toContain(`<button type="button" data-move-to="bashu">${uiText.moveButton}巴蜀</button>`);
+    expect(html).not.toMatch(/id="deploy-map".*data-move-to.*id="map-legend"/);
     expect(buttonOf(html, 'recall-legion')).not.toContain('disabled');
     expect(html).toContain('id="close-legion-panel"');
     expect(html).not.toContain('id="legion-moved"');
@@ -1285,7 +1299,8 @@ describe('調兵遣將 screen', () => {
     const moved = ok(moveLegion(formed, gameText.regions, 'legion-1', 'zhongyuan'));
     const back = ok(recallLegion(moved, gameText.regions, 'legion-1'));
     const html = render(deploy(back, 'legion-1'));
-    expect(html).toContain('legion-marker returning');
+    expect(html).toContain('legion-badge returning');
+    expect(html).toContain(`id="legion-panel-name">征西軍<span class="legion-tag">${uiText.returningTag}</span></h3>`);
     expect(html).toContain('id="legion-status">回師中，尚需一半季抵京<');
     expect(html).not.toContain('id="recall-legion"');
     expect(html).not.toContain('data-move-to');

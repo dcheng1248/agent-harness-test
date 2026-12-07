@@ -5,21 +5,26 @@ import { escapeHtml } from './html';
 
 export type WorldMapMode =
   | { kind: 'atlas'; region?: string }
-  | { kind: 'deploy'; legion?: string; moves: readonly string[] };
+  | { kind: 'deploy'; legion?: string };
 
-function marker(legion: Legion, text: UiText, mode: WorldMapMode): string {
-  const returning = legion.route !== null;
-  const label = escapeHtml(formatLegionName(legion.name));
-  const tag = returning ? `<span class="legion-tag">${text.returningTag}</span>` : '';
-  const id = escapeHtml(legion.id);
-  if (mode.kind === 'atlas') {
-    return `<span class="legion-marker${returning ? ' returning' : ''}" data-legion="${id}">${label}${tag}</span>`;
-  }
-  const selected = legion.id === mode.legion;
-  return `<button type="button" class="legion-marker${returning ? ' returning' : ''}${selected ? ' selected' : ''}" data-legion="${id}" aria-pressed="${selected}">${label}${tag}</button>`;
+/** A 軍團's display name, with the returning tag while it marches home. */
+export function legionLabel(legion: Legion, text: UiText): string {
+  return `${formatLegionName(legion.name)}${legion.route === null ? '' : `（${text.returningTag}）`}`;
 }
 
-/** The 輿圖 grid, the 軍團 markers and the legend, for 輿圖 and 調兵遣將. `between` goes under the grid, above the legend. */
+/** A compact badge in a corner of the 軍團's cell. Its full name is its accessible name and tooltip. */
+function badge(legion: Legion, text: UiText, mode: WorldMapMode): string {
+  const returning = legion.route !== null;
+  const label = escapeHtml(legionLabel(legion, text));
+  const id = escapeHtml(legion.id);
+  if (mode.kind === 'atlas') {
+    return `<span class="legion-badge${returning ? ' returning' : ''}" data-legion="${id}" role="img" aria-label="${label}" title="${label}">${text.legionBadge}</span>`;
+  }
+  const selected = legion.id === mode.legion;
+  return `<button type="button" class="legion-badge${returning ? ' returning' : ''}${selected ? ' selected' : ''}" data-legion="${id}" aria-pressed="${selected}" aria-label="${label}" title="${label}">${text.legionBadge}</button>`;
+}
+
+/** The 輿圖 grid, the 軍團 badges and the legend, for 輿圖 and 調兵遣將. `between` goes under the grid, above the legend. */
 export function renderWorldMap(state: GameState, text: UiText, game: GameText, mode: WorldMapMode, between = ''): string {
   const nationOf = (id: string) => game.nations.find((n) => n.id === id);
   const drawn = state.regions.flatMap((r) => {
@@ -41,23 +46,19 @@ export function renderWorldMap(state: GameState, text: UiText, game: GameText, m
       const color = nationOf(found.state.owner)?.color;
       const background = color === undefined ? '' : `;background:${escapeHtml(color)}`;
       const mark = found.entry.capital ? `<span class="capital-mark">${text.capitalMark}</span>` : '';
-      const markers = state.army.legions
+      const badges = state.army.legions
         .filter((legion) => legion.region === found.state.id)
-        .map((legion) => marker(legion, text, mode))
+        .map((legion) => badge(legion, text, mode))
         .join('');
       const name = escapeHtml(found.entry.name);
-      const body = `<span class="cell-name">${name}</span><span class="cell-sub">${mark}</span><span class="cell-legions">${markers}</span>`;
+      const body = `<span class="cell-name">${name}</span>${mark}${badges === '' ? '' : `<span class="cell-legions">${badges}</span>`}`;
       if (mode.kind === 'atlas') {
         const selected = found.state.id === mode.region;
         cells.push(
           `<button type="button" class="map-cell${selected ? ' selected' : ''}" data-region="${id}" aria-pressed="${selected}" style="${place}${background}">${body}</button>`,
         );
       } else {
-        const dest = mode.moves.includes(found.state.id);
-        const move = dest ? `<button type="button" class="move-here" data-move-to="${id}">${text.moveButton}</button>` : '';
-        cells.push(
-          `<div class="map-cell${dest ? ' is-destination' : ''}" data-cell="${id}" style="${place}${background}">${body}${move}</div>`,
-        );
+        cells.push(`<div class="map-cell" data-cell="${id}" style="${place}${background}">${body}</div>`);
       }
     }
   }

@@ -154,6 +154,7 @@ button#start:hover {
 #close-atlas,
 #close-legion-panel,
 #recall-legion,
+#legion-moves button,
 #close-region-panel,
 #continue,
 #next-turn,
@@ -192,6 +193,7 @@ button#start:hover {
 #close-atlas:hover,
 #close-legion-panel:hover,
 #recall-legion:hover,
+#legion-moves button:hover,
 #close-region-panel:hover,
 #continue:hover,
 #next-turn:hover,
@@ -214,13 +216,14 @@ button#start:hover {
 #atlas-map,
 #deploy-map {
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 6.5rem));
-  grid-auto-rows: minmax(6.5rem, auto);
+  grid-template-columns: repeat(var(--cols), minmax(0, 4.5rem));
   gap: 2px;
   justify-content: center;
   margin: 1rem 0;
 }
 .map-cell {
+  position: relative;
+  aspect-ratio: 1;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -239,42 +242,64 @@ button#start:hover {
 .map-cell:hover { filter: brightness(1.15); }
 .map-cell.selected { outline: 3px solid #f0d78c; outline-offset: -3px; }
 .map-empty { background: #e6dcc3; border-color: transparent; cursor: default; }
-.legion-marker {
-  display: block;
+.capital-mark { font-size: 0.7em; color: #f0d78c; }
+/* 軍團 badges sit along the cell's top edge, right-aligned, clear of the centred name. */
+.cell-legions {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 2px;
+}
+.legion-badge {
+  position: relative;
   box-sizing: border-box;
-  max-width: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
   margin: 0;
-  padding: 0 0.25em;
-  white-space: nowrap;
+  padding: 0;
   font: inherit;
-  font-size: clamp(0.5rem, 2.2vw, 0.75rem);
-  line-height: 1.25;
+  font-size: 0.75rem;
+  font-weight: bold;
+  line-height: 1;
   color: #f0d78c;
-  background: rgba(20, 14, 6, 0.78);
-  border: 1px solid transparent;
-  border-radius: 0.6em;
+  background: #2a1c05;
+  border: 1px solid #f0d78c;
+  border-radius: 50%;
   text-shadow: none;
 }
-button.legion-marker { cursor: pointer; }
-.legion-marker.returning { border: 1px dashed #f0d78c; background: rgba(20, 14, 6, 0.92); }
-.legion-marker.selected { outline: 2px solid #f0d78c; outline-offset: 1px; }
-.legion-tag { margin-left: 0.15em; }
-.map-cell.is-destination { box-shadow: inset 0 0 0 3px rgba(240, 215, 140, 0.9); }
-.move-here {
-  margin: 0.1rem 0 0;
-  padding: 0 0.3em;
-  font: inherit;
-  font-size: clamp(0.5rem, 2.2vw, 0.75rem);
-  color: #2a1c05;
-  background: #f0d78c;
-  border: 1px solid #c9a227;
-  border-radius: 0.3em;
-  cursor: pointer;
+.legion-badge.returning { border-style: dashed; background: #5a4a2a; }
+button.legion-badge { cursor: pointer; }
+/* A larger invisible hit area, so the small badge is easy to tap. */
+button.legion-badge::after { content: ''; position: absolute; inset: -6px; }
+button.legion-badge:hover { background: #922424; }
+.legion-badge.selected { outline: 2px solid #f0d78c; outline-offset: 1px; }
+.legion-tag { margin-left: 0.5em; font-size: 0.75em; font-weight: normal; color: #922424; border: 1px dashed currentColor; border-radius: 0.3em; padding: 0 0.3em; vertical-align: middle; }
+#legion-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 14, 6, 0.55);
 }
-.cell-name { flex: none; }
-.cell-sub { flex: none; min-height: 1.25em; }
-.cell-legions { flex: none; min-height: 1.5em; display: flex; flex-direction: column; align-items: center; }
-.capital-mark { font-size: clamp(0.5rem, 2.2vw, 0.75rem); line-height: 1.25; color: #f0d78c; }
+#legion-dialog #legion-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  background: #fffaf0;
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.4);
+}
+#legion-moves { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 #confirm-legion,
 #recall-legion { margin-right: 0.75rem; }
 #map-legend ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0; list-style: none; }

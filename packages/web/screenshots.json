@@ -2326,7 +2326,7 @@
   },
   {
     "name": "deploy-legions",
-    "description": "調兵遣將：選取京師軍團，顯示將軍、兵員、訓練，中原與巴蜀可移駐，京師招回即解散",
+    "description": "調兵遣將：點選京師軍團徽記，彈出視窗顯示將軍、兵員、訓練，可移駐中原或巴蜀，京師招回即解散",
     "steps": [
       {
         "click": "#start"
@@ -2446,13 +2446,13 @@
         "click": "#recall-legion"
       },
       {
-        "waitFor": ".legion-marker.returning"
+        "waitFor": ".legion-badge.returning"
       }
     ]
   },
   {
     "name": "atlas-legions",
-    "description": "輿圖：京師標示軍團",
+    "description": "輿圖：京師標示軍團徽記，選取關中列出駐紮軍團",
     "steps": [
       {
         "click": "#start"
@@ -2488,7 +2488,10 @@
         "click": "#open-atlas"
       },
       {
-        "waitFor": "#atlas-map .legion-marker"
+        "click": "[data-region=\"guanzhong\"]"
+      },
+      {
+        "waitFor": "#region-legions"
       }
     ]
   },

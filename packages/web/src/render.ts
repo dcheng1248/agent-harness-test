@@ -64,7 +64,7 @@ import {
 } from '@emperor/core';
 import { PALACE_ANCHORS } from './palaceMap';
 import { escapeHtml } from './html';
-import { renderWorldMap } from './worldMap';
+import { legionLabel, renderWorldMap } from './worldMap';
 import { ATLAS_PALACE, COURT_PALACE, countStep, examCandidates, idleOfficials, OPEN_COURT_OPTIONS, type Screen } from './screen';
 
 type Of<K extends Screen['screen']> = Extract<Screen, { screen: K }>;
@@ -197,9 +197,12 @@ export function renderAtlasScreen(screen: Of<'atlas'>, text: UiText, game: GameT
   const chosen = screen.state.regions
     .map((r) => ({ state: r, entry: game.regions.find((g) => g.id === r.id) }))
     .find((d) => d.state.id === screen.region && d.entry);
+  const here = chosen ? screen.state.army.legions.filter((l) => l.region === chosen.state.id) : [];
+  const regionLegions =
+    here.length === 0 ? '' : `<dt>${text.regionLegionsLabel}</dt><dd id="region-legions">${here.map((l) => escapeHtml(legionLabel(l, text))).join('、')}</dd>`;
   const panel =
     chosen && chosen.entry
-      ? `<section id="region-panel"><h3 id="region-panel-name">${escapeHtml(chosen.entry.name)}</h3><dl><dt>${text.ownerLabel}</dt><dd id="region-owner">${escapeHtml(nationOf(chosen.state.owner)?.name ?? chosen.state.owner)}</dd><dt>${game.statLabels.morale}</dt><dd id="region-morale">${chosen.state.stats.morale}</dd><dt>${game.statLabels.population}</dt><dd id="region-population">${formatAmount(chosen.state.stats.population)}</dd><dt>${game.statLabels.prosperity}</dt><dd id="region-prosperity">${chosen.state.stats.prosperity}</dd></dl><button type="button" id="close-region-panel">${text.closeRegionPanel}</button></section>`
+      ? `<section id="region-panel"><h3 id="region-panel-name">${escapeHtml(chosen.entry.name)}</h3><dl><dt>${text.ownerLabel}</dt><dd id="region-owner">${escapeHtml(nationOf(chosen.state.owner)?.name ?? chosen.state.owner)}</dd><dt>${game.statLabels.morale}</dt><dd id="region-morale">${chosen.state.stats.morale}</dd><dt>${game.statLabels.population}</dt><dd id="region-population">${formatAmount(chosen.state.stats.population)}</dd><dt>${game.statLabels.prosperity}</dt><dd id="region-prosperity">${chosen.state.stats.prosperity}</dd>${regionLegions}</dl><button type="button" id="close-region-panel">${text.closeRegionPanel}</button></section>`
       : `<p id="atlas-hint">${text.atlasHint}</p>`;
   const map = renderWorldMap(screen.state, text, game, screen.region === undefined ? { kind: 'atlas' } : { kind: 'atlas', region: screen.region }, panel);
   return `${renderHeader(screen.state, text, game)}<main id="atlas"><h2>${text.atlasHeading}</h2>${map}<button type="button" id="close-atlas">${text.closeAtlas}</button></main>`;
@@ -327,7 +330,7 @@ function renderLegionPanel(state: GameState, legionId: string, text: UiText, gam
   const legion = findLegion(state, legionId);
   if (!legion) return '';
   const general = state.officials.find((o) => o.id === legion.general);
-  const regionName = game.regions.find((r) => r.id === legion.region)?.name ?? legion.region;
+  const regionName = (id: string): string => game.regions.find((r) => r.id === id)?.name ?? id;
   const status =
     legion.route === null
       ? text.stationedStatus
@@ -335,9 +338,12 @@ function renderLegionPanel(state: GameState, legionId: string, text: UiText, gam
   let orders = '';
   if (legion.route === null) {
     const moves = legionMoves(state, game.regions, legion.id);
+    const moveButtons = moves
+      .map((to) => `<button type="button" data-move-to="${escapeHtml(to)}">${text.moveButton}${escapeHtml(regionName(to))}</button>`)
+      .join('');
     const move =
       moves.length > 0
-        ? `<p id="move-hint">${text.moveHint}</p>`
+        ? `<p id="move-hint">${text.moveHint}</p><div id="legion-moves">${moveButtons}</div>`
         : legion.movedTurn === state.turn
         ? `<p id="legion-moved">${text.movedThisTurn}</p>`
         : `<p id="legion-no-moves">${text.noMoves}</p>`;
@@ -348,20 +354,18 @@ function renderLegionPanel(state: GameState, legionId: string, text: UiText, gam
       : `<button type="button" id="recall-legion" disabled>${text.recallButton}<span class="court-option-tag">${text.noRoute}</span></button>`;
     orders = `${move}${hint}${recall}`;
   }
-  return `<section id="legion-panel"><h3 id="legion-panel-name">${escapeHtml(formatLegionName(legion.name))}</h3><dl><dt>${text.generalLabel}</dt><dd id="legion-general">${escapeHtml(general?.name ?? '')}</dd><dt>${text.legionSoldiersLabel}</dt><dd id="legion-soldiers">${formatArtisans(legion.soldiers)}</dd><dt>${text.trainingLabel}</dt><dd id="legion-training">${legion.training}</dd><dt>${text.legionRegionLabel}</dt><dd id="legion-region">${escapeHtml(regionName)}</dd><dt>${text.legionStatusLabel}</dt><dd id="legion-status">${status}</dd></dl>${orders}<button type="button" id="close-legion-panel">${text.closeLegionPanel}</button></section>`;
+  const tag = legion.route === null ? '' : `<span class="legion-tag">${text.returningTag}</span>`;
+  return `<div id="legion-dialog"><section id="legion-panel" role="dialog" aria-modal="true" aria-labelledby="legion-panel-name"><h3 id="legion-panel-name">${escapeHtml(formatLegionName(legion.name))}${tag}</h3><dl><dt>${text.generalLabel}</dt><dd id="legion-general">${escapeHtml(general?.name ?? '')}</dd><dt>${text.legionSoldiersLabel}</dt><dd id="legion-soldiers">${formatArtisans(legion.soldiers)}</dd><dt>${text.trainingLabel}</dt><dd id="legion-training">${legion.training}</dd><dt>${text.legionRegionLabel}</dt><dd id="legion-region">${escapeHtml(regionName(legion.region))}</dd><dt>${text.legionStatusLabel}</dt><dd id="legion-status">${status}</dd></dl>${orders}<button type="button" id="close-legion-panel">${text.closeLegionPanel}</button></section></div>`;
 }
 
 export function renderDeployScreen(screen: Of<'deploy'>, text: UiText, game: GameText): string {
   const { state, legion } = screen;
-  const moves = legion === undefined ? [] : legionMoves(state, game.regions, legion);
-  const panel =
-    state.army.legions.length === 0
-      ? `<p id="deploy-empty">${text.noLegions}</p>`
-      : legion !== undefined && findLegion(state, legion)
-      ? renderLegionPanel(state, legion, text, game)
-      : `<p id="deploy-hint">${text.deployHint}</p>`;
-  const map = renderWorldMap(state, text, game, legion === undefined ? { kind: 'deploy', moves } : { kind: 'deploy', legion, moves }, panel);
-  return `${renderHeader(state, text, game)}<main id="deploy-screen"><h2>${text.deployHeading}</h2>${map}<button type="button" id="back-to-court">${text.backToCourt}</button></main>`;
+  const line =
+    state.army.legions.length === 0 ? `<p id="deploy-empty">${text.noLegions}</p>` : `<p id="deploy-hint">${text.deployHint}</p>`;
+  const selected = legion !== undefined && findLegion(state, legion) ? legion : undefined;
+  const dialog = selected === undefined ? '' : renderLegionPanel(state, selected, text, game);
+  const map = renderWorldMap(state, text, game, selected === undefined ? { kind: 'deploy' } : { kind: 'deploy', legion: selected }, line);
+  return `${renderHeader(state, text, game)}<main id="deploy-screen"><h2>${text.deployHeading}</h2>${map}<button type="button" id="back-to-court">${text.backToCourt}</button>${dialog}</main>`;
 }
 
 export function renderLegionScreen(screen: Of<'legion'>, text: UiText, game: GameText): string {

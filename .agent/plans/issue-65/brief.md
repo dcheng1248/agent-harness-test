@@ -7,9 +7,9 @@
 - **組建軍團:** pick a 賦閑 將軍, a size in steps of 10,000 and a two-character name (one of three suggestions, or typed). The 軍團 starts in 關中 with the pool's training.
 - **Limits:** 組建軍團 is disabled with a reason tag while a stationed 軍團 holds 關中, the pool is empty, or no one is 賦閑.
 - **將軍:** an official leading a 軍團 is not 賦閑 until it disbands.
-- **調兵遣將:** click a marker to see a 軍團. Move it once per half-season to a neighbouring player region with no stationed 軍團, or 招回 it.
+- **調兵遣將:** each 軍團 is a small 軍 badge in a corner of its map cell. Clicking it opens a popup with its full name, 將軍, soldiers, training and status, and its orders. Move it once per half-season to a neighbouring player region with no stationed 軍團, or 招回 it.
 - **招回:** it marches one region per half-season by the shortest path to 關中, then disbands into the pool, with training averaged by soldiers.
-- **Wages and 輿圖:** the turn summary shows a separate 軍團兵餉 part. 輿圖 shows the markers read-only.
+- **Wages and 輿圖:** the turn summary shows a separate 軍團兵餉 part. 輿圖 shows the badges read-only, and its region panel lists the 軍團 there.
 
 ## Risk
 `medium`. Core paths change across three modules, all additively (`GameState.army`, `RegionData`, `EconomyReport`, new exports). There are no saves.
@@ -42,10 +42,10 @@
 - `form-legion-error`: confirming with an empty name shows the two-character error.
 - `palace-xuanzheng-war-capital-occupied`: after forming, 組建軍團 is disabled with 「京師已有軍團駐紮」.
 - `deploy-legions-empty`: 調兵遣將 with no 軍團, showing the map and a 「尚無軍團」 line.
-- `deploy-legions`: a 軍團 selected in 關中, with its panel, 中原 and 巴蜀 highlighted with 移駐 buttons, and the line saying 招回 here disbands it.
-- `deploy-legions-moved`: after moving to 中原, the marker is there and the panel says it has moved this half-season.
-- `deploy-legions-returning`: after 招回 in 中原, the marker is styled as returning, with one half-season left.
-- `atlas-legions`: 輿圖 with the 軍團 marker in 關中.
+- `deploy-legions`: the 關中 badge clicked, with the popup showing the 軍團, 移駐中原 and 移駐巴蜀 buttons, and the line saying 招回 here disbands it.
+- `deploy-legions-moved`: after moving to 中原, the badge is there and the popup says it has moved this half-season.
+- `deploy-legions-returning`: after 招回 in 中原, the badge is styled as returning, and the popup is tagged 回師 with one half-season left.
+- `atlas-legions`: 輿圖 with the 軍團 badge in 關中, and 關中 selected so its panel lists the 軍團.
 - `turn-summary-legion-wages`: the wages line shows 兵餉 and 軍團兵餉 side by side.
 
 ## Use cases
@@ -70,10 +70,10 @@
 - On success the game returns to 宣政殿 with 兵部 open. A name rejection keeps everything and shows an error alert. Back leaves without forming.
 
 **Added `UC-WEB-022` 調兵遣將 screen**
-- It shows the shared world map with 軍團 marker buttons (returning ones styled apart and tagged 回師) and the legend. Region cells are not clickable. With no 軍團 it shows a "none" line. Otherwise, with nothing selected, it shows a hint.
-- Selecting a marker opens a panel with the name, 將軍, soldiers, training, region and status (returning shows the half-seasons left).
-- If the selected 軍團 can move, its target cells are highlighted and each gets a 移駐 button. After moving it shows "moved this half-season". If it can't move anywhere, it shows a "nowhere to go" line.
-- 招回 is disabled with 無路可返 when there's no route. In 關中 a line warns that 招回 disbands the 軍團 at once, and doing so closes the panel.
+- It shows the shared world map with 軍團 badge buttons (returning ones styled apart) and the legend. Region cells are not clickable. With no 軍團 it shows a "none" line. Otherwise, with nothing selected, it shows a hint.
+- Clicking a badge opens a popup with the name, 將軍, soldiers, training, region and status (returning is tagged 回師 and shows the half-seasons left).
+- If the selected 軍團 can move, the popup has one 移駐 button per target region, naming it. After moving it shows "moved this half-season". If it can't move anywhere, it shows a "nowhere to go" line.
+- 招回 is disabled with 無路可返 when there's no route. In 關中 a line warns that 招回 disbands the 軍團 at once, and doing so closes the popup.
 
 **Changed `UC-CORE-004` Officials and appointments**
 - 賦閑 means post `null` → post `null` **and** not leading a 軍團 (`isIdleOfficial`). `appointOfficial` rejects a 將軍 with `not-idle`.
@@ -100,7 +100,7 @@
 - Wages line with 工匠 and soldier parts → plus a 軍團兵餉 part when it is above 0. The bar-header list now includes the two new screens.
 
 **Changed `UC-WEB-006` 輿圖**
-- No 軍團 shown → read-only 軍團 markers in their cells, with returning ones styled apart.
+- No 軍團 shown → read-only 軍團 badges in a corner of their cells, with returning ones styled apart. Their full names are in the badge tooltip and in the selected region's panel. The cells keep their size and the name stays centred.
 
 **Changed `UC-WEB-007` 宣政殿**
 - 兵部's options: three → five, adding 組建軍團 (disabled with a tag for 京師 occupied, no soldiers or no 賦閑) and 調兵遣將 (always enabled). `chooseCourtOption` gets `regions` and `legionNames` arguments.
@@ -237,7 +237,8 @@ Migration: there are no saves. All of these are additions, and existing callers 
 - **Recomputing the route at each turn end:** that would mean passing region data to `takeAction`, a wider interface change for no gain while owners can't change.
 - **Hard-coding `'guanzhong'` in core:** core would then know about content data.
 - **Clicking a suggestion forms the 軍團 at once:** a 將軍 and a size must be chosen first. The issue only says the player can click one.
-- **Region cells as move targets on 調兵遣將:** this would nest buttons when markers are buttons. A separate 移駐 button per target cell keeps the markup valid and gives screenshots a stable selector.
+- **Region cells as move targets on 調兵遣將:** this would nest buttons when badges are buttons. 移駐 buttons in the popup keep the markup valid and give screenshots a stable selector.
+- **Full-name markers inside the map cells:** three review rounds showed they don't fit a 4.5rem cell. They clipped, wrapped or overlapped the labels, or forced the whole 輿圖 to change size. A badge keeps the 輿圖 unchanged, and the popup has room for the full name and the orders.
 
 <details><summary>Core paths</summary>
 

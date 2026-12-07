@@ -150,6 +150,8 @@ export interface UiText {
   returningPrefix: string;
   returningSuffix: string;
   returningTag: string;
+  legionBadge: string;
+  regionLegionsLabel: string;
   moveHint: string;
   moveButton: string;
   movedThisTurn: string;
