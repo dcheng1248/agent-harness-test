@@ -75,7 +75,7 @@
     ".github/actions/agent-prepare-branch/action.yml": "c3e3f9c0dc5356bdd7e51b3e293b75ef92506a3bcd7bf68c95f81be9518f2e48",
     ".github/actions/agent-run/action.yml": "439bd80fa23f53c6b9a28adf3dbf4690815412c51c78da9f24ff974079b01f7b",
     ".github/actions/agent-setup/action.yml": "82bee22144d8bf2c9e3144fac32e62593917cb4e558a2ecf416525c20cfa372e",
-    ".github/workflows/agent-ci.yml": "3bb912f09b687eb2787e5063fa38c3e1df138ab75542e829a8507b1474b623cb",
+    ".github/workflows/agent-ci.yml": "9405c360525e5c2229641dbbbad799a5392a1e6f63c84629d9adca2d1ffc4413",
     ".github/workflows/agent-dispatch.yml": "e011ebf7dee622afd2286dee2bc93aaf86d4d59192719523da4d5f694e6cd06b",
     ".github/workflows/agent-implement.yml": "2961716f65dec045fb34a9ecca7de5ff029d176a318f1e353cab8b6031d90807",
     ".github/workflows/agent-metrics.yml": "2907ce9c37b224c801d64c7d6a7da3216585b85b309ff5b97bc9c16b69ab303b",
