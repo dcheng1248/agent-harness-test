@@ -72,6 +72,7 @@ button#start:hover {
 #action-result,
 #turn-summary,
 #atlas,
+#deploy-screen,
 #ending,
 #appoint-screen,
 #recommend-screen,
@@ -79,6 +80,7 @@ button#start:hover {
 #recruit-screen,
 #release-screen,
 #conscript-screen,
+#legion-screen,
 #discharge-screen,
 #drill-screen,
 #build-screen,
@@ -95,6 +97,7 @@ button#start:hover {
 
 #appoint-screen,
 #exam-screen,
+#legion-screen,
 #build-screen {
   max-width: 48rem;
 }
@@ -117,6 +120,7 @@ button#start:hover {
 }
 
 #era-suggestions,
+#legion-suggestions,
 #action-list {
   display: flex;
   flex-wrap: wrap;
@@ -129,7 +133,8 @@ button#start:hover {
   margin-top: 1rem;
 }
 
-#era-input {
+#era-input,
+#legion-name-input {
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
@@ -137,14 +142,19 @@ button#start:hover {
   font-size: 1.125rem;
 }
 
-#era-error {
+#era-error,
+#legion-error {
   color: #8b0000;
 }
 
 #era-screen button,
+#legion-suggestions button,
 #action-list button,
 #back-to-map,
 #close-atlas,
+#close-legion-panel,
+#recall-legion,
+#legion-moves button,
 #close-region-panel,
 #continue,
 #next-turn,
@@ -157,6 +167,7 @@ button#start:hover {
 #confirm-recruit,
 #confirm-release,
 #confirm-conscript,
+#confirm-legion,
 #confirm-discharge,
 #confirm-drill,
 #confirm-levy,
@@ -175,9 +186,14 @@ button#start:hover {
 }
 
 #era-screen button:hover,
+#legion-suggestions button:hover,
+#confirm-legion:hover,
 #action-list button:hover,
 #back-to-map:hover,
 #close-atlas:hover,
+#close-legion-panel:hover,
+#recall-legion:hover,
+#legion-moves button:hover,
 #close-region-panel:hover,
 #continue:hover,
 #next-turn:hover,
@@ -197,7 +213,8 @@ button#start:hover {
   background: #922424;
 }
 
-#atlas-map {
+#atlas-map,
+#deploy-map {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 4.5rem));
   gap: 2px;
@@ -205,6 +222,7 @@ button#start:hover {
   margin: 1rem 0;
 }
 .map-cell {
+  position: relative;
   aspect-ratio: 1;
   min-width: 0;
   margin: 0;
@@ -225,11 +243,73 @@ button#start:hover {
 .map-cell.selected { outline: 3px solid #f0d78c; outline-offset: -3px; }
 .map-empty { background: #e6dcc3; border-color: transparent; cursor: default; }
 .capital-mark { font-size: 0.7em; color: #f0d78c; }
+/* 軍團 badges sit along the cell's top edge, right-aligned, clear of the centred name. */
+.cell-legions {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 2px;
+}
+.legion-badge {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: bold;
+  line-height: 1;
+  color: #f0d78c;
+  background: #2a1c05;
+  border: 1px solid #f0d78c;
+  border-radius: 50%;
+  text-shadow: none;
+}
+.legion-badge.returning { border-style: dashed; background: #5a4a2a; }
+button.legion-badge { cursor: pointer; }
+/* A larger invisible hit area, so the small badge is easy to tap. */
+button.legion-badge::after { content: ''; position: absolute; inset: -6px; }
+button.legion-badge:hover { background: #922424; }
+.legion-badge.selected { outline: 2px solid #f0d78c; outline-offset: 1px; }
+.legion-tag { margin-left: 0.5em; font-size: 0.75em; font-weight: normal; color: #922424; border: 1px dashed currentColor; border-radius: 0.3em; padding: 0 0.3em; vertical-align: middle; }
+#legion-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 14, 6, 0.55);
+}
+#legion-dialog #legion-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  background: #fffaf0;
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.4);
+}
+#legion-moves { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+#confirm-legion,
+#recall-legion { margin-right: 0.75rem; }
 #map-legend ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0; list-style: none; }
 .legend-swatch { display: inline-block; width: 1em; height: 1em; margin-right: 0.3em; vertical-align: middle; border: 1px solid rgba(0, 0, 0, 0.35); }
-#region-panel { margin: 0.5rem 0; padding: 0.5rem 1rem; border: 2px solid #c9a227; border-radius: 0.5em; }
-#region-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin: 0.5rem 0; }
-#region-panel dd { margin: 0; }
+#region-panel,
+#legion-panel { margin: 0.5rem 0; padding: 0.5rem 1rem; border: 2px solid #c9a227; border-radius: 0.5em; }
+#region-panel dl,
+#legion-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin: 0.5rem 0; }
+#region-panel dd,
+#legion-panel dd { margin: 0; }
 
 .table-scroll {
   overflow-x: auto;
@@ -237,6 +317,7 @@ button#start:hover {
 
 .post-table,
 #idle-list,
+#legion-generals,
 #building-list,
 #exam-list {
   width: 100%;
@@ -247,6 +328,8 @@ button#start:hover {
 .post-table td,
 #idle-list th,
 #idle-list td,
+#legion-generals th,
+#legion-generals td,
 #building-list th,
 #building-list td,
 #exam-list th,
@@ -260,6 +343,7 @@ button#start:hover {
 .post-table th:first-child,
 .post-table td:nth-child(2),
 #idle-list th:first-child,
+#legion-generals th:first-child,
 #building-list th:first-child,
 #exam-list th:first-child,
 #exam-list th:nth-child(2),
@@ -274,6 +358,7 @@ button#start:hover {
 .post-table button[data-post],
 #idle-list button[data-sort],
 #idle-list button[data-official],
+#legion-generals button[data-general],
 #exam-list button[data-exam-sort] {
   min-width: 44px;
   min-height: 44px;
@@ -289,11 +374,13 @@ button#start:hover {
 .post-table button[data-post]:hover,
 #idle-list button[data-sort]:hover,
 #idle-list button[data-official]:hover,
+#legion-generals button[data-general]:hover,
 #exam-list button[data-exam-sort]:hover {
   background: #922424;
 }
 
 #idle-list button[data-sort][aria-pressed="true"],
+#legion-generals button[data-general][aria-pressed="true"],
 #exam-list button[data-exam-sort][aria-pressed="true"] {
   color: #24140a;
   background: #c9a227;
@@ -692,4 +779,23 @@ button#start:hover {
 
 #budget-total {
   font-weight: bold;
+}
+
+#legion-name-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#legion-name-row input {
+  width: 8rem;
+}
+
+#legion-generals tr.is-chosen {
+  background: rgba(201, 162, 39, 0.25);
+}
+
+#confirm-legion:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

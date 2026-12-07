@@ -31,6 +31,8 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 | UC-CORE-023 | 祭祀：每個在位年一次，耗國庫並耗用午時 | implemented |
 | UC-CORE-024 | 士兵：徵召、解甲歸田與兵餉 | implemented |
 | UC-CORE-025 | 操練軍隊：預付國庫，為期一年，訓練漸升 | implemented |
+| UC-CORE-026 | 組建軍團：自全國兵員抽調，賦閑官員為將，駐紮京師 | implemented |
+| UC-CORE-027 | 調兵遣將：移駐相鄰本朝地域，招回後行軍返京解散 | implemented |
 
 ## UC-CORE-001 Starting state
 - **UC-CORE-001a Starting stats:** Each emperor stat starts at `BALANCE.startingStats.min`. The rest of `BALANCE.startingStats.budget` is split by seeded weights, capped at `BALANCE.startingStats.max`, so the stats always add up to the budget.
@@ -43,11 +45,12 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 
 ## UC-CORE-004 Officials and appointments
 - **UC-CORE-004a Posts:** `listPosts` gives 中樞 posts, then each 部's 尚書 and 侍郎, then the 知州 and 總兵 of each region the player owns, in that order.
-- **UC-CORE-004b Starting court:** A new game generates one ordinary official per post, plus `BALANCE.officials.startingIdle` 賦閑 ones. Each official has four stats and at most one post; no post means 賦閑.
+- **UC-CORE-004b Starting court:** A new game generates one ordinary official per post, plus `BALANCE.officials.startingIdle` 賦閑 ones. Each official has four stats and at most one post.
+- **UC-CORE-004g 賦閑:** An official is 賦閑 when they hold no post and lead no 軍團. `isIdleOfficial` tells whether one is, and is false for an unknown ID.
 - **UC-CORE-004c Official stats:** Each stat is drawn from `BALANCE.officials.ordinary`, or from `BALANCE.officials.outlier` for an outlier (chance `outlierChance`). Stats never change and have no effect yet.
 - **UC-CORE-004d Names:** Names are a surname plus a given name from content's pool, unique in the game and never reserved. If the pool runs out, starting a game throws.
 - **UC-CORE-004e Appointing:** `appointOfficial` puts a 賦閑 official into a post during 早朝, as often as wanted. The previous holder becomes 賦閑. There is no dismissal yet.
-- **UC-CORE-004f Appointment rejected:** Outside 早朝, a region post the player doesn't own, an unknown post, an unknown official, or an official who isn't 賦閑.
+- **UC-CORE-004f Appointment rejected:** Outside 早朝, a region post the player doesn't own, an unknown post, an unknown official, or an official who isn't 賦閑, including a 將軍.
 
 ## UC-CORE-011 年號
 - **UC-CORE-011a Valid 年號:** `isValidEraName` is true only for exactly two Han characters. It does not trim.
@@ -59,7 +62,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-012c Moving:** Entering a palace and returning to the map change only the location and use no action point, except for 宣政殿 (UC-CORE-003).
 - **UC-CORE-012d Action rejected:** When dead, on the map, the palace doesn't offer it, or it isn't allowed at this action point.
 - **UC-CORE-012e Actions:** An action applies its effects from `BALANCE.actions`, with seeded variance up to `BALANCE.actionVariance` on the first one. Stats are clamped, the applied changes are reported, and the player returns to the map at the next action point.
-- **UC-CORE-012f Turn end:** After the last action point, aging applies. If the emperor survives, the economy, building progress and drill training follow, in that order. The turn's totals are reported and the next half-season starts.
+- **UC-CORE-012f Turn end:** After the last action point, aging applies. If the emperor survives, the economy, building progress, drill training and the march of returning 軍團 (UC-CORE-027h) follow, in that order. The turn's totals are reported and the next half-season starts.
 
 ## UC-CORE-013 Aging and death
 - **UC-CORE-013a Aging:** From `BALANCE.aging.startAge`, the emperor loses 健康 at each turn end, starting at `baseLoss` and growing by 1 every `yearsPerStep` years.
@@ -72,10 +75,11 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-014d Foreign regions:** A region the player doesn't own is passive: its stats never change, it pays no tax, and it has no posts.
 - **UC-CORE-014e Neighbours:** `regionNeighbours` gives the regions whose cell shares an edge with the region's cell, never diagonal, in region order. Owners don't matter.
 - **UC-CORE-014f No neighbours:** A lone region, or an unknown ID, has no neighbours.
+- **UC-CORE-014g Capital:** `capitalRegion` gives the first region marked as the capital in its data, or `null` when none is. It is static data, not stored in the state.
 
 ## UC-CORE-015 Economy
 - **UC-CORE-015a Settling:** At each turn end the emperor survives, `settleEconomy` runs: upkeep and wages, then population (UC-CORE-016), then taxes, then the tax level's 民心 change (UC-CORE-021d), then bankruptcy. It doesn't change its inputs.
-- **UC-CORE-015b Upkeep and wages:** 國庫 pays `BALANCE.upkeep`, plus wages for every 工匠 and soldier, each rounded down. The report gives the 工匠 and soldier wages apart. 國庫 has no bounds.
+- **UC-CORE-015b Upkeep and wages:** 國庫 pays `BALANCE.upkeep`, plus wages for every 工匠, pool soldier and 軍團 soldier, each rounded down. The report gives the 工匠, pool and 軍團 wages apart. 國庫 has no bounds.
 - **UC-CORE-015c Taxes:** On entering a half-season in `BALANCE.tax.collectOn`, each player region pays `regionTax`, from its 人口, 富庶 and 民心 and the tax level. The tax shows in the summary of the half-season before.
 - **UC-CORE-015d Bankruptcy:** If 國庫 ends below 0, every player region loses `BALANCE.bankruptcyMoraleLoss` 民心, never below 0. The game goes on.
 
@@ -106,7 +110,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-018i Coming back:** A discarded 名臣 can come again later. A confirmed one cannot.
 
 ## UC-CORE-019 工匠
-- **UC-CORE-019a Free population:** `freePopulation` is the player regions' 人口 minus all 工匠 and soldiers, never below 0. 工匠 don't change region stats.
+- **UC-CORE-019a Free population:** `freePopulation` is the player regions' 人口 minus all 工匠, pool soldiers and 軍團 soldiers, never below 0. 工匠 don't change region stats.
 - **UC-CORE-019b Recruit limit:** `maxRecruit` is `BALANCE.works.recruitPercent` percent of the free population, rounded to the nearest `BALANCE.works.step`. Every 工匠 count is a whole number of steps.
 - **UC-CORE-019c Once per 早朝:** `canRecruit` is true during 早朝 until 徵召 is used this half-season, while `maxRecruit` is above 0.
 - **UC-CORE-019d Recruiting:** `recruitArtisans` adds idle 工匠. It draws no random numbers.
@@ -142,21 +146,44 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-023d 祭祀 rejected:** Outside 早朝, or already held this reign year.
 
 ## UC-CORE-024 士兵
-- **UC-CORE-024a Army:** The nation has one soldier count, starting at `BALANCE.army.startingSoldiers` with `startingTraining`. Soldiers come off the free population, like 工匠, and have no other effect yet.
+- **UC-CORE-024a Army:** The nation has one pool of soldiers, starting at `BALANCE.army.startingSoldiers` with `startingTraining`. Soldiers come off the free population, like 工匠, and have no other effect yet. Everything in this use case acts on the pool only, never on a 軍團.
 - **UC-CORE-024b Conscript limit:** `maxConscript` is `BALANCE.army.conscriptPercent` percent of the free population, rounded to the nearest `BALANCE.army.step`.
 - **UC-CORE-024c Conscripting:** `conscriptSoldiers` adds soldiers, once per 早朝. `canConscript` says whether it is open.
 - **UC-CORE-024d Dilution:** Recruits join with training 0, so training becomes the soldier-weighted average, rounded down. This applies at once, even during a drill.
 - **UC-CORE-024e Conscript rejected:** Outside 早朝, already used, or a count that isn't a whole number of steps from one step to `maxConscript`.
 - **UC-CORE-024f Releasing:** `releaseSoldiers` sends soldiers home for free, as often as wanted. Training doesn't change.
 - **UC-CORE-024g Release rejected:** Outside 早朝, or a count that isn't a whole number of steps from one step to the soldier count.
-- **UC-CORE-024h Wages:** Soldiers are paid with upkeep each half-season (UC-CORE-015b). Unpaid wages lead to bankruptcy as usual.
+- **UC-CORE-024h Wages:** Pool soldiers are paid with upkeep each half-season (UC-CORE-015b); 軍團 soldiers are paid apart (UC-CORE-026i). Unpaid wages lead to bankruptcy as usual.
 
 ## UC-CORE-025 操練軍隊
 - **UC-CORE-025a Time left:** `drillTurnsLeft` gives the half-seasons of drill left: `BALANCE.army.drillTurns` in the half-season it starts, and 0 when none is running.
 - **UC-CORE-025b Starting:** `startDrill` pays `BALANCE.army.drillCost` once, even into debt or with no soldiers. A drill can't be cancelled or extended.
 - **UC-CORE-025c Drill rejected:** Outside 早朝, or while a drill is running.
-- **UC-CORE-025d Training:** At each turn end during a drill, training rises by `BALANCE.army.drillGain`, never past `maxTraining`. The gain is reported, or nothing when no drill ran. Training never decays.
+- **UC-CORE-025d Training:** At each turn end during a drill, training rises by `BALANCE.army.drillGain`, never past `maxTraining`. The gain is reported, or nothing when no drill ran. Training never decays. Drill raises only the pool's training, never a 軍團's.
 - **UC-CORE-025e On death:** When the emperor dies, training doesn't change.
+
+## UC-CORE-026 組建軍團
+- **UC-CORE-026a 軍團:** A 軍團 has an ID, a name, a 將軍, soldiers, training and a region. IDs are `legion-` plus a running count (`army.legionsFormed`), never reused. There is no limit on how many exist.
+- **UC-CORE-026b Fixed while it exists:** A 軍團's soldiers and training never change. 徵召士兵, 解甲歸田 and 操練軍隊 act only on the pool. Its 將軍's stats have no effect.
+- **UC-CORE-026c Size:** `maxLegionSoldiers` is the smaller of the pool's soldiers and `BALANCE.army.legionMaxSoldiers`. A size is a whole number of `BALANCE.army.step` from one step to that.
+- **UC-CORE-026d Names:** `isValidLegionName` is true only for exactly two Han characters, untrimmed. The name is stored without 軍. No two existing 軍團 share a name; a disbanded one's name is free again.
+- **UC-CORE-026e Name suggestions:** `drawLegionNameSuggestions` draws distinct unused names from content's pool, seeded from `rngState` and `legionsFormed`, without changing `rngState`. With too few free names it returns them all.
+- **UC-CORE-026f Can form:** `canFormLegion` is true during 早朝 when there is a capital with no stationed 軍團, the pool has at least one step, and someone is 賦閑.
+- **UC-CORE-026g Forming:** `formLegion` moves soldiers from the pool into a new 軍團 in the capital, with the pool's training, led by a 賦閑 official and free to move this half-season. The pool's training doesn't change.
+- **UC-CORE-026h Form rejected:** Outside 早朝, no capital, the capital occupied, an unknown or non-賦閑 official, an invalid size, an invalid name, or a name in use.
+- **UC-CORE-026i Wages:** Each half-season every 軍團 soldier, stationed or returning, is paid `wagePerSoldier` × `legionWageMultiplier`, reported apart (UC-CORE-015b). A 軍團 that disbands at a turn end is paid for that half-season.
+
+## UC-CORE-027 調兵遣將
+- **UC-CORE-027a Stationed and returning:** A 軍團 is stationed until recalled, then returning. At most one stationed 軍團 is in a region; returning ones don't count. `stationedLegion` gives a region's stationed 軍團.
+- **UC-CORE-027b Moves:** `legionMoves` lists, in `regionNeighbours` order, the neighbouring player regions with no stationed 軍團. It is empty for an unknown or returning 軍團, or one that moved this half-season.
+- **UC-CORE-027c Moving:** `moveLegion` puts a stationed 軍團 in one of its moves, at most once per half-season. It is free.
+- **UC-CORE-027d Move rejected:** Outside 早朝, an unknown 軍團, returning, already moved, not a neighbour, not player-owned, or occupied.
+- **UC-CORE-027e Route home:** `recallRoute` is the shortest path to the capital through player regions, as the regions still to enter. It is `[]` in the capital, and `null` with no path, no capital or an unknown 軍團. Stationed 軍團 don't block it. Ties go breadth-first in `regionNeighbours` order.
+- **UC-CORE-027f 招回:** `canRecall` is true during 早朝 for a stationed 軍團 with a route. `recallLegion` disbands it at once in the capital, and otherwise makes it returning with its route stored. It can follow a move, and can't be cancelled.
+- **UC-CORE-027g Recall rejected:** Outside 早朝, an unknown 軍團, already returning, or no route.
+- **UC-CORE-027h March:** At each turn end the emperor survives, after drill training, each returning 軍團 enters the next region of its route, in list order. It passes stationed 軍團, and disbands on entering the capital. Nothing marches when the emperor dies.
+- **UC-CORE-027i Fixed route:** The route is fixed at recall and not re-checked while marching. What happens when a region on it is lost is out of scope until conquest (#62).
+- **UC-CORE-027j Disbanding:** The 軍團 is removed. Its soldiers rejoin the pool, whose training becomes the soldier-weighted average, rounded down. Its 將軍 is 賦閑 again and its name is free.
 
 ## Turn flow
 ```mermaid
@@ -172,12 +199,13 @@ stateDiagram-v2
   Court --> Court: setTaxLevel, levy once
   Court --> Court: holdSacrifice once per reign year
   Court --> Court: conscriptSoldiers once, releaseSoldiers, startDrill when no drill is running
+  Court --> Court: formLegion, moveLegion once per 軍團 per half-season, recallLegion
   Court --> Map: returnToMap, clock moves to 午, or to 夕 after holdSacrifice
   Palace --> Map: takeAction, not the last action point
   Palace --> TurnEnd: takeAction, last action point
   TurnEnd --> Economy: aging, emperor alive
   Economy --> Works: upkeep and wages, population, taxes, tax level 民心, bankruptcy
-  Works --> Map: building progress and completions, drill training, next turn
+  Works --> Map: building progress and completions, drill training, returning 軍團 march, next turn
   Palace --> Dead: 健康 reaches 0
   TurnEnd --> Dead: 健康 reaches 0 after aging
   Dead --> [*]

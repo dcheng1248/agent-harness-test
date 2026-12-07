@@ -29,6 +29,8 @@ These hold for every screen below:
 | UC-WEB-018 | 徵召士兵畫面 | implemented |
 | UC-WEB-019 | 解甲歸田畫面 | implemented |
 | UC-WEB-020 | 操練軍隊畫面 | implemented |
+| UC-WEB-021 | 組建軍團畫面 | implemented |
+| UC-WEB-022 | 調兵遣將畫面 | implemented |
 
 ## UC-WEB-001 Title screen
 The palace image, with the game title written on a decorative scroll over its top centre. There is no animation.
@@ -51,7 +53,7 @@ The palace image, with the game title written on a decorative scroll over its to
 - **UC-WEB-004f No actions:** A palace with no actions shows a "nothing to do here" line instead of the list.
 - **UC-WEB-004g Action result:** The action's name, its changes, and a button back to the map.
 - **UC-WEB-004h Turn summary:** After the last action of a half-season: the half-season that ended, the last action's changes, the totals including aging, tax and upkeep, one line per region that changed, and a button into the next half-season.
-- **UC-WEB-004i Wages line:** The summary shows 工匠 wages and soldier wages side by side, each only when above 0, and the line only when something was paid.
+- **UC-WEB-004i Wages line:** The summary shows 工匠 wages, pool soldier wages and 軍團 wages side by side (`formatWages`), each only when above 0, and the line only when something was paid.
 - **UC-WEB-004j Training line:** The summary shows the training change only when a drill ran in that half-season.
 - **UC-WEB-004k Completed buildings:** The summary names the buildings completed that half-season, only when there are any.
 
@@ -62,7 +64,10 @@ The palace image, with the game title written on a decorative scroll over its to
 
 ## UC-WEB-006 輿圖
 - **UC-WEB-006a Opening:** Only from 崇文館, through a 輿圖 button set apart from the actions. Opening, selecting and closing use no action point and change no game state.
-- **UC-WEB-006b Map:** A grid with each region as a button in its cell, in its owner's colour (UC-CONTENT-005). The capital is marked 京師. Empty cells are plain and hidden from screen readers.
+- **UC-WEB-006b Map:** A grid of same-size square cells, each region a button in its cell with its name centred, in its owner's colour (UC-CONTENT-005). The capital is marked 京師. Empty cells are plain and hidden from screen readers.
+- **UC-WEB-006f 軍團 badges:** Each 軍團 is a compact badge (`uiText.legionBadge`) along the top edge of its cell, clear of the name, side by side when several share a cell. A returning one is styled apart. On 輿圖 badges are plain marks.
+- **UC-WEB-006g Badge names:** A badge's accessible name and tooltip are the 軍團's display name (`formatLegionName`), plus the returning tag when returning.
+- **UC-WEB-006h Region 軍團:** A selected region's panel also lists the display names of the 軍團 in it, each tagged when returning.
 - **UC-WEB-006c Selecting:** Clicking a region opens a panel with its name, owner, 民心, 人口 and 富庶. With nothing selected, a hint says to click a region.
 - **UC-WEB-006d Legend:** One swatch and name per nation, in nation-list order.
 - **UC-WEB-006e Closing:** The panel's close button clears the selection. The back button returns to 崇文館 and drops it.
@@ -75,14 +80,16 @@ The palace image, with the game title written on a decorative scroll over its to
 - **UC-WEB-007e Open options:** Options in `OPEN_COURT_OPTIONS` open their screens. All others are disabled with a "not yet open" tag.
 - **UC-WEB-007f Used options:** 舉薦人選, 徵召工匠, 額外徵稅 and 徵召士兵 are disabled with an "already used" tag once used this 早朝.
 - **UC-WEB-007g Nothing to act on:** 徵召工匠 and 徵召士兵 with no one to recruit, 遣散工匠 with no idle 工匠, and 解甲歸田 with no soldiers are disabled with a tag saying why.
+- **UC-WEB-007l 兵部 options:** In order: 徵召士兵, 解甲歸田, 操練軍隊, 組建軍團 and 調兵遣將.
+- **UC-WEB-007m 組建軍團 unavailable:** When `canFormLegion` is false it is disabled with the first reason that applies: a 軍團 stationed in 京師, too few soldiers (the "no soldiers" tag), or no one 賦閑.
 - **UC-WEB-007h 開科取士:** Disabled with an "already held" tag after this year's exam, and in other years with a tag giving the years until the next exam.
 - **UC-WEB-007i 祭祀:** Disabled with an "already held this year" tag until the next 春上. The other options still work after it.
-- **UC-WEB-007j Always open:** 調整賦稅, 收支表, 營建工程 and 操練軍隊 are always enabled during 早朝.
+- **UC-WEB-007j Always open:** 調整賦稅, 收支表, 營建工程, 操練軍隊 and 調兵遣將 are always enabled during 早朝.
 - **UC-WEB-007k UI state only:** Which department is open is screen state only. Opening and closing it keeps the same game state.
 
 ## UC-WEB-008 官員任命
 - **UC-WEB-008a Post list:** Every post, grouped under 中樞, 六部 and 地方, with its full name, its holder and the holder's four stats. A vacant post is marked.
-- **UC-WEB-008b Choosing:** Clicking a post lists every 賦閑 official with stats and an appoint button, or a "none" line.
+- **UC-WEB-008b Choosing:** Clicking a post lists every 賦閑 official (`isIdleOfficial`, so not a 將軍) with stats and an appoint button, or a "none" line.
 - **UC-WEB-008c Sorting:** Each stat header sorts the 賦閑 list, highest first, ties in court order. The sort stays until the player leaves the screen.
 - **UC-WEB-008d Appointing:** The official takes the post, the list shows the new holder, and the previous holder becomes 賦閑.
 - **UC-WEB-008e Back:** One button returns to the post list, another to 宣政殿.
@@ -149,6 +156,27 @@ The palace image, with the game title written on a decorative scroll over its to
 - **UC-WEB-020a No drill:** The soldier count, training, and a hint giving the cost, paid up front, and the drill's length. Confirm starts the drill and stays on the screen.
 - **UC-WEB-020b Drilling:** Instead of the hint, the half-seasons left, with confirm disabled.
 
+## UC-WEB-021 組建軍團
+- **UC-WEB-021a Screen:** The pool's soldiers and training (which the 軍團 keeps), and this 軍團's maximum size (`maxLegionSoldiers`).
+- **UC-WEB-021b 將軍:** Every 賦閑 official in court order, with four stats and a choose button. The chosen one is marked; none is chosen at first.
+- **UC-WEB-021c 兵員:** The same picker as 徵召士兵, in steps of `BALANCE.army.step` up to the maximum, starting at one step.
+- **UC-WEB-021d Suggested names:** Buttons with names from `drawLegionNameSuggestions` (its `count` default), drawn on opening and kept. Clicking one fills the input and doesn't form yet.
+- **UC-WEB-021e Typed name:** A labelled two-character input with 軍 after it. Typed text is escaped and survives redraws (`typeLegionName`, without a redraw).
+- **UC-WEB-021f Forming:** Confirm, enabled once a 將軍 is chosen, trims the name and calls `formLegion`, then returns to 宣政殿 with 兵部 open. Enter in the input confirms too.
+- **UC-WEB-021g Name rejected:** An invalid or taken name keeps every choice and the text, and shows an alert naming the problem.
+- **UC-WEB-021h Back:** Back returns to 宣政殿 without forming.
+
+## UC-WEB-022 調兵遣將
+- **UC-WEB-022a Screen:** The 輿圖 world map and legend, with plain region cells, and a back button. Under the map, a "none" line with no 軍團, otherwise a hint to click a badge.
+- **UC-WEB-022b Badges:** Badges as on 輿圖 (UC-WEB-006f), but each is a button with a hit area larger than the badge.
+- **UC-WEB-022c Popup:** Clicking a badge marks it and opens a modal popup with the display name (tagged when returning), 將軍, soldiers, training, region and status. Returning shows the half-seasons left in Chinese numerals.
+- **UC-WEB-022d Closing:** The popup's close button clears the selection.
+- **UC-WEB-022e Moving:** A stationed 軍團 that hasn't moved this half-season gets one move button per region in `legionMoves`, naming it. Moving keeps the popup open, saying it has moved, with no move buttons.
+- **UC-WEB-022f Nowhere to go:** A stationed 軍團 with no moves, which hasn't moved, shows a line saying so.
+- **UC-WEB-022g 招回:** A stationed 軍團's popup has 招回, disabled with a "no route" tag when `canRecall` is false.
+- **UC-WEB-022h Recall in 京師:** In 京師 the popup warns that 招回 disbands it at once. Doing so removes its badge and closes the popup.
+- **UC-WEB-022i Recall elsewhere:** The badge becomes a returning badge and the popup shows the returning status, with no orders.
+
 ## Screen flow
 ```mermaid
 stateDiagram-v2
@@ -196,6 +224,12 @@ stateDiagram-v2
   play --> drill: 操練軍隊, in 宣政殿
   drill --> drill: confirm starts the drill, when none is running
   drill --> play: back to 宣政殿
+  play --> legion: 組建軍團, in 宣政殿, while 京師 is clear
+  legion --> legion: choose 將軍, minus, plus, maximum, pick or type a name, rejected name
+  legion --> play: confirm or back, to 宣政殿
+  play --> deploy: 調兵遣將, in 宣政殿
+  deploy --> deploy: select or close a 軍團, move, 招回
+  deploy --> play: back to 宣政殿
   play --> atlas: 輿圖, in 崇文館
   atlas --> play: back to 崇文館
   play --> result: not the last action of the turn
