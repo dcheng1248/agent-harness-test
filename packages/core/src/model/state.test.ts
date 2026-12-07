@@ -232,7 +232,6 @@ describe("initial state", () => {
     expect(typeof c.baseAge).toBe("number");
     expect(typeof c.rank).toBe("string");
     expect(typeof c.favor).toBe("number");
-    expect(SCHEMA_VERSION).toBe(SCHEMA_VERSION);
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
 
