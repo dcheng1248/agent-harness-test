@@ -9,7 +9,7 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 | UC-CONTENT-003 | 名臣名錄 | implemented |
 | UC-CONTENT-004 | 營建工程名錄 | implemented |
 | UC-CONTENT-005 | 諸國名錄 | implemented |
-| UC-CONTENT-006 | 名妃名錄 | planned |
+| UC-CONTENT-006 | 名妃名錄 | implemented |
 
 ## UC-CONTENT-001 Regions
 - **UC-CONTENT-001a Home regions:** The nine regions of 九州 come first, owned by the player. 關中 is the only capital.

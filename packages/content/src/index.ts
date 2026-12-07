@@ -1,4 +1,5 @@
 import { buildings } from './buildings';
+import { famousConsorts } from './famousConsorts';
 import { notables } from './notables';
 import { nations } from './nations';
 import { officialNames } from './officialNames';
@@ -21,6 +22,7 @@ export {
   formatWages,
   formatLegionName,
   formatArtisans,
+  formatConsortTitle,
 } from './format';
 
 export const uiText: UiText = {
@@ -193,12 +195,16 @@ export const uiText: UiText = {
   confirmDrill: '開始操練',
   drillingPrefix: '操練中，尚餘',
   drillingSuffix: '半季',
+  haremButton: '後宮',
+  haremHeading: '後宮',
+  haremBack: '返回',
 };
 
 export const gameText: GameText = {
   statLabels: {
     health: '健康', learning: '學識', arts: '才藝', resolve: '魄力',
     treasury: '國庫',
+    favor: '寵愛',
     morale: '民心',
     population: '人口',
     prosperity: '富庶',
@@ -254,6 +260,10 @@ export const gameText: GameText = {
   centralPosts: { chancellor: { name: '丞相' }, 'grand-general': { name: '大將軍' }, 'grand-tutor': { name: '太傅' } },
   ministryRanks: { minister: { name: '尚書' }, 'vice-minister': { name: '侍郎' } },
   regionOffices: { governor: { name: '知州' }, commander: { name: '總兵' } },
+  consortRanks: {
+    huanghou: { name: '皇后' }, fei: { name: '妃' }, pin: { name: '嬪' }, jieyu: { name: '婕妤' },
+    cairen: { name: '才人' }, meiren: { name: '美人' }, baolin: { name: '寶林' }, xiunv: { name: '秀女' },
+  },
   legionNamePool: [
     '征西', '平南', '鎮北', '定遠', '揚威', '安東', '靖海', '破虜', '驍騎', '虎賁',
     '龍驤', '鷹揚', '振武', '威遠', '寧朔', '討逆', '伏波', '橫海', '飛騎', '神武',
@@ -266,5 +276,6 @@ export const gameText: GameText = {
   regions,
   officialNames,
   notables,
+  famousConsorts,
   buildings,
 };

@@ -1,4 +1,4 @@
-import type { ActionId, TaxLevelId, ActionPointId, CentralPostId, CourtOptionId, DepartmentId, HalfSeasonId, MinistryRankId, BuildingData, NamePool, NotableData, PalaceId, RegionData, RegionOfficeId, StatId } from '@emperor/core';
+import type { ActionId, ConsortData, ConsortRankId, TaxLevelId, ActionPointId, CentralPostId, CourtOptionId, DepartmentId, HalfSeasonId, MinistryRankId, BuildingData, NamePool, NotableData, PalaceId, RegionData, RegionOfficeId, StatId } from '@emperor/core';
 
 export interface UiText {
   gameTitle: string;
@@ -170,6 +170,9 @@ export interface UiText {
   confirmDrill: string;
   drillingPrefix: string;
   drillingSuffix: string;
+  haremButton: string;
+  haremHeading: string;
+  haremBack: string;
 }
 
 export interface RegionEntry extends RegionData {
@@ -209,11 +212,13 @@ export interface GameText {
   centralPosts: Record<CentralPostId, { name: string }>;
   ministryRanks: Record<MinistryRankId, { name: string }>;
   regionOffices: Record<RegionOfficeId, { name: string }>;
+  consortRanks: Record<ConsortRankId, { name: string }>;
   eraNamePool: readonly string[];
   legionNamePool: readonly string[];
   nations: readonly NationEntry[];
   regions: readonly RegionEntry[];
   officialNames: NamePool;
   notables: readonly NotableData[];
+  famousConsorts: readonly ConsortData[];
   buildings: readonly BuildingEntry[];
 }
