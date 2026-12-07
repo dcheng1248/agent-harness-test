@@ -31,6 +31,7 @@ These hold for every screen below:
 | UC-WEB-020 | 操練軍隊畫面 | implemented |
 | UC-WEB-021 | 組建軍團畫面 | implemented |
 | UC-WEB-022 | 調兵遣將畫面 | implemented |
+| UC-WEB-023 | 後宮畫面 | planned |
 
 ## UC-WEB-001 Title screen
 The palace image, with the game title written on a decorative scroll over its top centre. There is no animation.
@@ -41,13 +42,13 @@ The palace image, with the game title written on a decorative scroll over its to
 
 ## UC-WEB-003 年號 screen
 - **UC-WEB-003a Layout:** A heading, a prompt, three suggested 年號, a text input and a confirm button.
-- **UC-WEB-003b Choosing:** Clicking a suggestion, or confirming a valid typed 年號 (trimmed), starts the game with content's regions, official names and buildings.
+- **UC-WEB-003b Choosing:** Clicking a suggestion, or confirming a valid typed 年號 (trimmed), starts the game with content's regions, official names, buildings and 名妃.
 - **UC-WEB-003c Invalid 年號:** The screen shows an error alert and keeps the typed text, HTML-escaped.
 
 ## UC-WEB-004 Game screens
 - **UC-WEB-004a Header:** Every game screen shows the date, the action point, the emperor's age, the four emperor stats and 國庫.
 - **UC-WEB-004b Header placement:** On screens built on an image, the header is a dark banner over the image's top edge. Elsewhere it is a bar above the content.
-- **UC-WEB-004c Palace map:** The illustrated palace map, with one button per palace on that palace's spot in the image. The map has nothing below the image.
+- **UC-WEB-004c Palace map:** The illustrated palace map, with one button per palace on that palace's spot in the image, plus the 後宮 button (UC-WEB-023a). The map has nothing below the image.
 - **UC-WEB-004d Closed palace:** A palace that can't be entered now keeps its place as a dimmed, disabled button.
 - **UC-WEB-004e Palace:** Each palace shows its own background and a panel with its name, description, one button per action, and a button back to the map. On a narrow screen the panel moves below the image.
 - **UC-WEB-004f No actions:** A palace with no actions shows a "nothing to do here" line instead of the list.
@@ -177,6 +178,13 @@ The palace image, with the game title written on a decorative scroll over its to
 - **UC-WEB-022h Recall in 京師:** In 京師 the popup warns that 招回 disbands it at once. Doing so removes its badge and closes the popup.
 - **UC-WEB-022i Recall elsewhere:** The badge becomes a returning badge and the popup shows the returning status, with no orders.
 
+## UC-WEB-023 後宮
+- **UC-WEB-023a Button:** The palace map has a 後宮 button on the image between 養心殿 and 御花園. It is not a palace: it has no background image, no actions and no "closed" state.
+- **UC-WEB-023b Opening:** The button opens the 後宮 screen at any action point. Opening and leaving use no action point and change no game state. It can't be opened once the emperor has died.
+- **UC-WEB-023c Consort list:** The screen shows a heading and one button per consort, labelled with `formatConsortTitle`, highest 位分 first (`consortsByRank`).
+- **UC-WEB-023d No interaction yet:** Every consort button is disabled. Talking with the 皇后 comes later (UC-CORE-002).
+- **UC-WEB-023e Back:** 返回 returns to the palace map.
+
 ## Screen flow
 ```mermaid
 stateDiagram-v2
@@ -232,6 +240,8 @@ stateDiagram-v2
   deploy --> play: back to 宣政殿
   play --> atlas: 輿圖, in 崇文館
   atlas --> play: back to 崇文館
+  play --> harem: 後宮, on the map
+  harem --> play: 返回, to the map
   play --> result: not the last action of the turn
   play --> summary: last action of the turn
   result --> play: 繼續

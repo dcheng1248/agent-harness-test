@@ -33,6 +33,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 | UC-CORE-025 | 操練軍隊：預付國庫，為期一年，訓練漸升 | implemented |
 | UC-CORE-026 | 組建軍團：自全國兵員抽調，賦閑官員為將，駐紮京師 | implemented |
 | UC-CORE-027 | 調兵遣將：移駐相鄰本朝地域，招回後行軍返京解散 | implemented |
+| UC-CORE-028 | 後宮：妃嬪名冊，開局冊立皇后 | planned |
 
 ## UC-CORE-001 Starting state
 - **UC-CORE-001a Starting stats:** Each emperor stat starts at `BALANCE.startingStats.min`. The rest of `BALANCE.startingStats.budget` is split by seeded weights, capped at `BALANCE.startingStats.max`, so the stats always add up to the budget.
@@ -184,6 +185,15 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-027h March:** At each turn end the emperor survives, after drill training, each returning 軍團 enters the next region of its route, in list order. It passes stationed 軍團, and disbands on entering the capital. Nothing marches when the emperor dies.
 - **UC-CORE-027i Fixed route:** The route is fixed at recall and not re-checked while marching. What happens when a region on it is lost is out of scope until conquest (#62).
 - **UC-CORE-027j Disbanding:** The 軍團 is removed. Its soldiers rejoin the pool, whose training becomes the soldier-weighted average, rounded down. Its 將軍 is 賦閑 again and its name is free.
+
+## UC-CORE-028 後宮
+- **UC-CORE-028a Consorts:** The state holds every consort, in the order they joined. Each has an ID, a name, an age, a 位分 and a 寵愛.
+- **UC-CORE-028b 位分:** 位分 are ranked in `CONSORT_RANK_IDS`, highest first. There is at most one 皇后.
+- **UC-CORE-028c Starting 皇后:** A new game draws one 皇后 from content's 名妃 list with the seed, after the officials, so a seed still gives the same stats and officials. With an empty list there is no consort.
+- **UC-CORE-028d No repeats:** A 名妃 already in the 後宮 is never drawn again.
+- **UC-CORE-028e 寵愛:** 寵愛 stays within its `STAT_REGISTRY` bounds. It starts at `BALANCE.consorts.startingFavor` and doesn't change yet.
+- **UC-CORE-028f Age:** A consort's age in 元年 is `BALANCE.ascensionAge` plus or minus up to `BALANCE.consorts.ageSpread`, drawn with the seed. It goes up with the reign year, like the emperor's, and has no effect yet: no illness and no death.
+- **UC-CORE-028g By 位分:** `consortsByRank` lists the consorts highest 位分 first, and in joining order within a 位分.
 
 ## Turn flow
 ```mermaid
