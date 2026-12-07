@@ -40,7 +40,7 @@ Read first: `docs/architecture.md`, `packages/core/ARCHITECTURE.md` ("State", "�
 
 **Interfaces:**
 - Produces (exported from `@emperor/core`):
-  - `CONSORT_RANK_IDS = ['huanghou', 'guifei', 'fei', 'pin'] as const` (皇后, 貴妃, 妃, 嬪), `type ConsortRankId`, `EMPRESS_RANK: ConsortRankId = 'huanghou'`.
+  - `CONSORT_RANK_IDS = ['huanghou', 'fei', 'pin', 'jieyu', 'cairen', 'meiren', 'baolin', 'xiunv'] as const` (皇后, 妃, 嬪, 婕妤, 才人, 美人, 寶林, 秀女), `type ConsortRankId`, `EMPRESS_RANK: ConsortRankId = 'huanghou'`.
   - `interface ConsortData { id: string; name: string }`.
   - `interface Consort { id: string; name: string; baseAge: number; rank: ConsortRankId; favor: number }`.
   - `CONSORT_STAT_IDS = ['favor'] as const`, `type ConsortStatId`; `StatId` includes it; `StatOwner` adds `'consort'`; `STAT_IDS` appends it last; `STAT_REGISTRY` appends `{ id: 'favor', min: 0, max: 100, owner: 'consort' }`.
@@ -56,7 +56,7 @@ Read first: `docs/architecture.md`, `packages/core/ARCHITECTURE.md` ("State", "�
   - `UC-CORE-028d`: with a 3-entry `FAMOUS` and two of them already in `consorts`, `drawFamousConsort` always returns the third (try 20 rng states); with all three taken it returns `null`; with `[]` it returns `null`.
   - `UC-CORE-028e`: the drawn consort's `favor === BALANCE.consorts.startingFavor`, within the `favor` bounds of `STAT_REGISTRY`; after `takeAction` through a full turn end, `favor` is unchanged.
   - `UC-CORE-028f`: over 200 rng states, every `baseAge` is a whole number in `[ascensionAge − ageSpread, ascensionAge + ageSpread]`, and both ends occur. `consortAge({ turn: 7 }, { ...c, baseAge: 16 }) === 16`, `consortAge({ turn: 8 }, …) === 17`.
-  - `UC-CORE-028g`: `consortsByRank` on consorts with ranks `['pin', 'huanghou', 'pin', 'guifei']` (ids a, b, c, d) gives ids `['b', 'd', 'a', 'c']`, and does not mutate the input.
+  - `UC-CORE-028g`: `consortsByRank` on consorts with ranks `['meiren', 'huanghou', 'meiren', 'fei']` (ids a, b, c, d) gives ids `['b', 'd', 'a', 'c']`, and does not mutate the input.
 - [ ] **Step 2: Add tests to `src/model/state.test.ts`:**
   - `UC-CORE-028a`: a new state with a 名妃 list has `consorts` of length 1 with `id`, `name` from the list, `baseAge`, `rank`, `favor`; `SCHEMA_VERSION === 12`; the state survives `JSON.parse(JSON.stringify(s))` unchanged.
   - `UC-CORE-028c`: same seed and list → same consort (deterministic); for seeds 1, 7, 42 the `stats` and `officials` equal those from the call without the list; with `[]` or no list, `consorts` is `[]`; across seeds 1–200 with a 30-entry list, more than one distinct 名妃 is drawn.
@@ -79,14 +79,14 @@ Read first: `docs/architecture.md`, `packages/content/ARCHITECTURE.md` ("Exports
 - Consumes: `ConsortData`, `ConsortRankId`, `CONSORT_RANK_IDS` from Task 1.
 - Produces:
   - `famousConsorts: readonly ConsortData[]` (exported from `src/famousConsorts.ts` and as `gameText.famousConsorts`).
-  - `GameText.consortRanks: Record<ConsortRankId, { name: string }>` = huanghou 皇后, guifei 貴妃, fei 妃, pin 嬪.
+  - `GameText.consortRanks: Record<ConsortRankId, { name: string }>` = huanghou 皇后, fei 妃, pin 嬪, jieyu 婕妤, cairen 才人, meiren 美人, baolin 寶林, xiunv 秀女.
   - `gameText.statLabels.favor = '寵愛'`.
   - `UiText.haremButton = '後宮'`, `UiText.haremHeading = '後宮'`, `UiText.haremBack = '返回'`.
   - `formatConsortTitle(rank: ConsortRankId, name: string): string` = `gameText.consortRanks[rank].name + ' ' + name` (ASCII space), exported from the package index.
 
 - [ ] **Step 1: Write failing tests:**
   - `famousConsorts.test.ts` `UC-CONTENT-006a`: length between 25 and 35; IDs unique and match `/^[a-z]+(-[a-z]+)*$/`; names unique and match `/^\p{Script=Han}{2,4}$/u`.
-  - `UC-CONTENT-006b`: no name contains any of 皇后, 后, 妃, 嬪, 貴人, 美人, 夫人, 婕妤, 昭儀, 太后.
+  - `UC-CONTENT-006b`: no name contains any of 皇后, 后, 妃, 嬪, 婕妤, 才人, 美人, 寶林, 秀女, 貴人, 夫人, 昭儀, 太后.
   - `index.test.ts` (Text rules): every `CONSORT_RANK_IDS` entry has a Han name; `statLabels.favor` is 寵愛; the three 後宮 ui texts equal the values above.
   - `format.test.ts`: `formatConsortTitle('huanghou', '衛子夫') === '皇后 衛子夫'`.
 - [ ] **Step 2: Run** `npx vitest run packages/content` — expect FAIL.
@@ -119,7 +119,7 @@ Read first: `docs/architecture.md`, `packages/web/ARCHITECTURE.md` ("Assets", "S
   - `UC-WEB-023e`: open then close returns a `play` screen whose state `toEqual` the original, at the same action point.
   - `UC-WEB-003b` (update the existing test): `chooseEraName(..., gameText.buildings, gameText.famousConsorts)` gives a state with one consort, `rank` 'huanghou', whose `id` is in `famousConsorts`.
   - `render.test.ts` `UC-WEB-004c` / `UC-WEB-023a` : the map markup has `#open-harem` with `left:50%;top:22%`, not `disabled`, labelled 後宮, and no `data-palace` attribute; `palaceMap.test.ts` checks `HAREM_ANCHOR` lies strictly between the `yuhuayuan` and `yangxin` anchors' `y`.
-  - `UC-WEB-023c`: with consorts ranked `pin` (id x, name 甲乙) then `huanghou` (id y, name 丙丁), the 皇后 button `consort-y` comes before `consort-x`, labelled `formatConsortTitle('huanghou', '丙丁')`; the screen has the header (`#game-header`) and `<h2>後宮</h2>`; a consort named `<b>` renders `&lt;b&gt;`.
+  - `UC-WEB-023c`: with consorts ranked `xiunv` (id x, name 甲乙) then `huanghou` (id y, name 丙丁), the 皇后 button `consort-y` comes before `consort-x`, labelled `formatConsortTitle('huanghou', '丙丁')`; the screen has the header (`#game-header`) and `<h2>後宮</h2>`; a consort named `<b>` renders `&lt;b&gt;`.
   - `UC-WEB-023d`: every `[data-consort]` button has `disabled`; `#close-harem` reads 返回.
 - [ ] **Step 2: Run** `npx vitest run packages/web` — expect FAIL.
 - [ ] **Step 3: Implement** the anchor, screen, transitions, render (add `case 'harem'` to `renderScreen`), and `main.ts` handlers: `#open-harem` → `openHarem`, `#close-harem` → `closeHarem`; pass `gameText.famousConsorts` to both `chooseEraName` calls.
