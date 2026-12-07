@@ -508,7 +508,8 @@ button.legion-badge:hover { background: #922424; }
   height: auto;
 }
 
-#map-stage button[data-palace] {
+#map-stage button[data-palace],
+#map-stage #open-harem {
   position: absolute;
   z-index: 2;
   transform: translate(-50%, -50%);
@@ -526,7 +527,8 @@ button.legion-badge:hover { background: #922424; }
   cursor: pointer;
 }
 
-#map-stage button[data-palace]:hover:not(:disabled) {
+#map-stage button[data-palace]:hover:not(:disabled),
+#map-stage #open-harem:hover {
   background: #922424;
 }
 
@@ -798,4 +800,11 @@ button.legion-badge:hover { background: #922424; }
 #confirm-legion:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+#consort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  margin: 1em 0;
 }

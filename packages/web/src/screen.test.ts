@@ -36,6 +36,8 @@ import {
   moveSelectedLegion,
   recallSelectedLegion,
   chooseEraName,
+  openHarem,
+  closeHarem,
   closeAtlas,
   changeAssignment,
   confirmExamPicks,
@@ -104,6 +106,14 @@ describe('年號', () => {
       screen: 'play',
       state: newState(),
     });
+  });
+
+  it('UC-WEB-003b the new game starts with one 皇后 drawn from the 名妃', () => {
+    const next = chooseEraName(era, '承平', regions, names, gameText.buildings, gameText.famousConsorts);
+    if (next.screen !== 'play') throw new Error('expected play');
+    expect(next.state.consorts).toHaveLength(1);
+    expect(next.state.consorts[0]!.rank).toBe('huanghou');
+    expect(gameText.famousConsorts.map((f) => f.id)).toContain(next.state.consorts[0]!.id);
   });
 
   it('UC-WEB-003c an invalid 年號 shows the error and keeps the typed text', () => {
@@ -1177,5 +1187,42 @@ describe('調兵遣將', () => {
     const s = picked();
     if (s.screen !== 'deploy') throw new Error('unexpected');
     expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'war' });
+  });
+});
+
+describe('後宮', () => {
+  it('UC-WEB-023b openHarem on the map keeps the same state at every action point', () => {
+    for (let actionPoint = 0; actionPoint <= 3; actionPoint++) {
+      const state = { ...newState(), actionPoint };
+      expect(openHarem(play(state))).toEqual({ screen: 'harem', state });
+      const opened = openHarem(play(state));
+      if (opened.screen !== 'harem') throw new Error('expected harem');
+      expect(opened.state).toBe(state);
+    }
+  });
+
+  it('UC-WEB-023b openHarem is refused when dead, inside a palace or from another screen', () => {
+    const dead = play({ ...newState(), dead: true });
+    expect(openHarem(dead)).toBe(dead);
+    const inPalace = inChongwen();
+    expect(openHarem(inPalace)).toBe(inPalace);
+    const atlas: Screen = { screen: 'atlas', state: newState() };
+    expect(openHarem(atlas)).toBe(atlas);
+  });
+
+  it('UC-WEB-023b closeHarem returns to play with the same state, and ignores other screens', () => {
+    const state = newState();
+    const closed = closeHarem({ screen: 'harem', state });
+    expect(closed).toEqual({ screen: 'play', state });
+    if (closed.screen !== 'play') throw new Error('expected play');
+    expect(closed.state).toBe(state);
+    const p = play(state);
+    expect(closeHarem(p)).toBe(p);
+  });
+
+  it('UC-WEB-023e open then close restores the map at the same action point', () => {
+    const state = { ...newState(), actionPoint: 2 };
+    const back = closeHarem(openHarem(play(state)));
+    expect(back).toEqual(play(state));
   });
 });

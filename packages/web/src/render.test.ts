@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatArtisans, formatChineseNumber, formatPostName, formatTaels, formatWages, gameText, uiText } from '@emperor/content';
+import { formatConsortTitle, formatAmount, formatArtisans, formatChineseNumber, formatPostName, formatTaels, formatWages, gameText, uiText } from '@emperor/content';
 import {
   BALANCE,
   freePopulation,
@@ -138,6 +138,14 @@ describe('game screens', () => {
     expect(html).not.toContain('open-atlas');
     expect(html).not.toContain('map-footer');
     expect(html).not.toContain('palace-grid');
+  });
+
+  it('UC-WEB-023a the map has an enabled 後宮 button that is not a palace', () => {
+    for (const actionPoint of [0, 3]) {
+      const html = renderPlayScreen({ screen: 'play', state: { ...state, actionPoint } }, uiText, gameText, images);
+      expect(html).toContain('<button type="button" id="open-harem" style="left:50%;top:22%">後宮</button>');
+      expect(html.indexOf('id="open-harem"')).toBeGreaterThan(html.indexOf('id="palace-xuanzheng"'));
+    }
   });
 
   it('UC-WEB-004d 宣政殿 is a disabled map button outside 朝', () => {
@@ -1326,5 +1334,38 @@ describe('調兵遣將 screen', () => {
     const html = render(deploy(far, 'legion-1'));
     expect(buttonOf(html, 'recall-legion')).toContain('disabled');
     expect(html).toMatch(/id="recall-legion"[^>]*>招回<span class="court-option-tag">無路可返<\/span>/);
+  });
+});
+
+describe('後宮畫面', () => {
+  const consort = (id: string, name: string, rank: 'xiunv' | 'huanghou') => ({ id, name, rank, baseAge: 16, favor: 0 });
+  const haremScreen = (names: [string, string] = ['甲乙', '丙丁']): Screen => ({
+    screen: 'harem',
+    state: { ...state, consorts: [consort('x', names[0], 'xiunv'), consort('y', names[1], 'huanghou')] },
+  });
+
+  it('UC-WEB-023c lists consorts highest 位分 first under the header and heading', () => {
+    const html = renderScreen(haremScreen(), uiText, gameText, images);
+    expect(html).toContain('<header id="game-header"');
+    expect(html).toContain('<h2>後宮</h2>');
+    const y = html.indexOf('id="consort-y"');
+    const x = html.indexOf('id="consort-x"');
+    expect(y).toBeGreaterThan(-1);
+    expect(y).toBeLessThan(x);
+    expect(html).toContain(`>${formatConsortTitle('huanghou', '丙丁')}</button>`);
+  });
+
+  it('UC-WEB-023c escapes consort names', () => {
+    const html = renderScreen(haremScreen(['甲乙', '<b>']), uiText, gameText, images);
+    expect(html).toContain('&lt;b&gt;');
+    expect(html).not.toContain('<b>');
+  });
+
+  it('UC-WEB-023d consort buttons are disabled and 返回 closes the screen', () => {
+    const html = renderScreen(haremScreen(), uiText, gameText, images);
+    const buttons = html.match(/<button[^>]*data-consort="[^"]+"[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(2);
+    for (const b of buttons) expect(b).toContain(' disabled');
+    expect(html).toContain('<button type="button" id="close-harem">返回</button>');
   });
 });

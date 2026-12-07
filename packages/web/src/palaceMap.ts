@@ -8,3 +8,6 @@ export const PALACE_ANCHORS: Record<PalaceId, { x: number; y: number }> = {
   yangxin: { x: 50, y: 33 },
   xuanzheng: { x: 50, y: 50 },
 };
+
+/** Button centre of the 後宮 button, between 御花園 and 養心殿. */
+export const HAREM_ANCHOR = { x: 50, y: 22 };

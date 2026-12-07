@@ -31,7 +31,7 @@ These hold for every screen below:
 | UC-WEB-020 | 操練軍隊畫面 | implemented |
 | UC-WEB-021 | 組建軍團畫面 | implemented |
 | UC-WEB-022 | 調兵遣將畫面 | implemented |
-| UC-WEB-023 | 後宮畫面 | planned |
+| UC-WEB-023 | 後宮畫面 | implemented |
 
 ## UC-WEB-001 Title screen
 The palace image, with the game title written on a decorative scroll over its top centre. There is no animation.
