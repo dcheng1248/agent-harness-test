@@ -1,8 +1,11 @@
 import { nextRandom } from "../rng";
+import { drawFamousConsort } from "../rules/consorts";
 import { drawOfficial } from "../rules/officials";
 import type { Army } from "./army";
 import { BALANCE } from "./balance";
 import type { PalaceId } from "./catalog";
+import { EMPRESS_RANK } from "./consorts";
+import type { Consort, ConsortData } from "./consorts";
 import type { Exam } from "./exam";
 import { listPosts } from "./officials";
 import type { NamePool, Official } from "./officials";
@@ -14,7 +17,7 @@ import { EMPEROR_STAT_IDS } from "./stats";
 import type { NationStatValues, StatValues } from "./stats";
 import type { RegionData, RegionState } from "./region";
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 export type Location = "map" | PalaceId;
 
@@ -35,6 +38,7 @@ export interface GameState {
   exam: Exam | null;
   works: Works;
   army: Army;
+  consorts: Consort[];
   revenue: Revenue;
   rites: Rites;
   dead: boolean;
@@ -50,6 +54,7 @@ export function createInitialState(
   regions: readonly RegionData[],
   names: NamePool,
   buildings: readonly BuildingData[] = [],
+  famousConsorts: readonly ConsortData[] = [],
 ): GameState {
   const { budget, min, max } = BALANCE.startingStats;
   let rngState = seed >>> 0;
@@ -99,6 +104,13 @@ export function createInitialState(
   for (const post of listPosts({ regions: regionStates })) addOfficial(post.id);
   for (let i = 0; i < BALANCE.officials.startingIdle; i += 1) addOfficial(null);
 
+  const consorts: Consort[] = [];
+  const empress = drawFamousConsort(rngState, famousConsorts, consorts, EMPRESS_RANK);
+  if (empress) {
+    consorts.push(empress.consort);
+    rngState = empress.rngState;
+  }
+
   return {
     schemaVersion: SCHEMA_VERSION,
     seed,
@@ -127,6 +139,7 @@ export function createInitialState(
       legions: [],
       legionsFormed: 0,
     },
+    consorts,
     revenue: { taxLevel: "normal", leviedTurn: null },
     rites: { sacrificeTurn: null },
     dead: false,

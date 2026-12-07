@@ -63,7 +63,7 @@ describe("UC-CORE-026 組建軍團", () => {
     const s = createInitialState(1, "承平", REGIONS, TEST_NAMES, TEST_BUILDINGS);
     expect(s.army.legions).toEqual([]);
     expect(s.army.legionsFormed).toBe(0);
-    expect(s.schemaVersion).toBe(11);
+    expect(s.schemaVersion).toBe(12);
   });
   it("UC-CORE-026g forming takes soldiers from the pool into a 軍團 in the capital", () => {
     const before = court();

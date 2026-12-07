@@ -4,6 +4,7 @@ import {
   EMPEROR_STAT_IDS,
   OFFICIAL_STAT_IDS,
   PLAYER_OWNER,
+  SCHEMA_VERSION,
   STAT_IDS,
   STAT_REGISTRY,
   createInitialState,
@@ -15,6 +16,8 @@ import {
 } from "../index";
 import type { RegionData } from "../index";
 import { TEST_BUILDINGS, TEST_NAMES } from "../testNames";
+
+const FAMOUS_LIST = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `f${i}`, name: `妃${i}` }));
 
 const FIXTURE: RegionData[] = [
   {
@@ -65,7 +68,7 @@ describe("initial state", () => {
   it("UC-CORE-001b initial state starts at 元年春上, 朝, age 16, on the map", () => {
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     expect(state).toMatchObject({
-      schemaVersion: 11,
+      schemaVersion: 12,
       rites: { sacrificeTurn: null },
       seed: 7,
       eraName: "承平",
@@ -113,7 +116,7 @@ describe("initial state", () => {
       },
     ]);
     expect(state.nation).toEqual({ treasury: 500000 });
-    expect(state.schemaVersion).toBe(11);
+    expect(state.schemaVersion).toBe(12);
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
@@ -187,6 +190,7 @@ describe("initial state", () => {
       "military",
       "ambition",
       "loyalty",
+      "favor",
     ]);
     const by = (id: string) => STAT_REGISTRY.find((s) => s.id === id);
     for (const id of ["health", "learning", "arts", "resolve"]) {
@@ -217,6 +221,39 @@ describe("initial state", () => {
     for (const id of ["administration", "military", "ambition", "loyalty"]) {
       expect([by(id)?.min, by(id)?.max, by(id)?.owner]).toEqual([0, 100, "official"]);
     }
+    expect([by("favor")?.min, by("favor")?.max, by("favor")?.owner]).toEqual([0, 100, "consort"]);
+  });
+
+  it("UC-CORE-028a a new state holds its consort with id, name, age, rank and favor", () => {
+    const s = createInitialState(7, "承平", FIXTURE, TEST_NAMES, [], FAMOUS_LIST(5));
+    expect(s.consorts).toHaveLength(1);
+    const c = s.consorts[0]!;
+    expect(FAMOUS_LIST(5)).toContainEqual({ id: c.id, name: c.name });
+    expect(typeof c.baseAge).toBe("number");
+    expect(typeof c.rank).toBe("string");
+    expect(typeof c.favor).toBe("number");
+    expect(SCHEMA_VERSION).toBe(12);
+    expect(JSON.parse(JSON.stringify(s))).toEqual(s);
+  });
+
+  it("UC-CORE-028c the starting 皇后 is deterministic and leaves stats and officials alone", () => {
+    const list = FAMOUS_LIST(30);
+    expect(createInitialState(9, "承平", FIXTURE, TEST_NAMES, [], list).consorts).toEqual(
+      createInitialState(9, "承平", FIXTURE, TEST_NAMES, [], list).consorts,
+    );
+    for (const seed of [1, 7, 42]) {
+      const withList = createInitialState(seed, "承平", FIXTURE, TEST_NAMES, [], list);
+      const without = createInitialState(seed, "承平", FIXTURE, TEST_NAMES);
+      expect(withList.stats).toEqual(without.stats);
+      expect(withList.officials).toEqual(without.officials);
+    }
+    expect(createInitialState(1, "承平", FIXTURE, TEST_NAMES, [], []).consorts).toEqual([]);
+    expect(createInitialState(1, "承平", FIXTURE, TEST_NAMES).consorts).toEqual([]);
+    const ids = new Set<string>();
+    for (let seed = 1; seed <= 200; seed += 1) {
+      for (const c of createInitialState(seed, "承平", FIXTURE, TEST_NAMES, [], list).consorts) ids.add(c.id);
+    }
+    expect(ids.size).toBeGreaterThan(1);
   });
 
   it("UC-CORE-020a copies the building data into works with no progress", () => {
@@ -238,7 +275,7 @@ describe("initial state", () => {
     const plain = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES, TEST_BUILDINGS);
     expect(state.revenue).toEqual({ taxLevel: "normal", leviedTurn: null });
-    expect(state.schemaVersion).toBe(11);
+    expect(state.schemaVersion).toBe(12);
     expect(state.rngState).toBe(plain.rngState);
   });
 

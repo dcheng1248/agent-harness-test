@@ -94,4 +94,8 @@ export const BALANCE = {
     } as Record<OfficialStatId, { min: number; max: number }>,
     maxNameDraws: 1000,
   },
+  consorts: {
+    startingFavor: 50,
+    ageSpread: 2,
+  },
 };

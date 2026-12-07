@@ -33,7 +33,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 | UC-CORE-025 | 操練軍隊：預付國庫，為期一年，訓練漸升 | implemented |
 | UC-CORE-026 | 組建軍團：自全國兵員抽調，賦閑官員為將，駐紮京師 | implemented |
 | UC-CORE-027 | 調兵遣將：移駐相鄰本朝地域，招回後行軍返京解散 | implemented |
-| UC-CORE-028 | 後宮：妃嬪名冊，開局冊立皇后 | planned |
+| UC-CORE-028 | 後宮：妃嬪名冊，開局冊立皇后 | implemented |
 
 ## UC-CORE-001 Starting state
 - **UC-CORE-001a Starting stats:** Each emperor stat starts at `BALANCE.startingStats.min`. The rest of `BALANCE.startingStats.budget` is split by seeded weights, capped at `BALANCE.startingStats.max`, so the stats always add up to the budget.
