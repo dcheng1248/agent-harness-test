@@ -59,13 +59,13 @@ function moveOut(s: GameState): GameState {
 }
 
 describe("UC-CORE-026 組建軍團", () => {
-  it("UC-CORE-026 a new game has no 軍團", () => {
+  it("UC-CORE-026a a new game has no 軍團", () => {
     const s = createInitialState(1, "承平", REGIONS, TEST_NAMES, TEST_BUILDINGS);
     expect(s.army.legions).toEqual([]);
     expect(s.army.legionsFormed).toBe(0);
     expect(s.schemaVersion).toBe(11);
   });
-  it("UC-CORE-026 forming takes soldiers from the pool into a 軍團 in the capital", () => {
+  it("UC-CORE-026g forming takes soldiers from the pool into a 軍團 in the capital", () => {
     const before = court();
     const g = idle(before);
     const after = form(before, 10000, "征西", g.id);
@@ -78,7 +78,7 @@ describe("UC-CORE-026 組建軍團", () => {
     expect(after.actionPoint).toBe(before.actionPoint);
     expect(after.rngState).toBe(before.rngState);
   });
-  it("UC-CORE-026 the 軍團 keeps the training it was formed with", () => {
+  it("UC-CORE-026b UC-CORE-026g the 軍團 keeps the training it was formed with", () => {
     let s = form(court());
     s = ok(conscriptSoldiers(s, 10000));
     expect(s.army.training).toBeLessThan(50);
@@ -86,13 +86,13 @@ describe("UC-CORE-026 組建軍團", () => {
     expect(s.army.legions[0]?.training).toBe(50);
     expect(s.army.legions[0]?.soldiers).toBe(10000);
   });
-  it("UC-CORE-026 maxLegionSoldiers is the pool capped per 軍團", () => {
+  it("UC-CORE-026c maxLegionSoldiers is the pool capped per 軍團", () => {
     const s = court();
     expect(maxLegionSoldiers(s)).toBe(20000);
     expect(maxLegionSoldiers({ ...s, army: { ...s.army, soldiers: 500000 } })).toBe(100000);
     expect(maxLegionSoldiers({ ...s, army: { ...s.army, soldiers: 0 } })).toBe(0);
   });
-  it("UC-CORE-026 forming leaves free population unchanged", () => {
+  it("UC-CORE-019a forming leaves free population unchanged", () => {
     const before = court();
     const after = form(before);
     expect(freePopulation(after)).toBe(freePopulation(before));
@@ -101,7 +101,7 @@ describe("UC-CORE-026 組建軍團", () => {
     const extra = { ...before, army: { ...before.army, legions: [legion({})].map((l) => ({ ...l, soldiers: 30000 })) } };
     expect(freePopulation(extra)).toBe(freePopulation(before) - 30000);
   });
-  it("UC-CORE-026 rejections in order", () => {
+  it("UC-CORE-026h UC-CORE-026d rejections in order, including bad and taken names", () => {
     const s = court();
     const g = idle(s).id;
     const rej = (st: GameState, regions: readonly RegionData[], gen: string, n: number, name: string) => {
@@ -129,7 +129,7 @@ describe("UC-CORE-026 組建軍團", () => {
     for (const name of ["征", "征西軍", "ab", " 征西"]) expect(rej(s, REGIONS, g, 10000, name)).toBe("invalid-name");
     expect(rej(away, REGIONS, away.officials.find((o) => o.post === null && o.id !== away.army.legions[0]!.general)!.id, 10000, "征西")).toBe("name-taken");
   });
-  it("UC-CORE-026 canFormLegion", () => {
+  it("UC-CORE-026f canFormLegion", () => {
     const s = court();
     expect(canFormLegion(s, REGIONS)).toBe(true);
     expect(canFormLegion(returnToMap(s), REGIONS)).toBe(false);
@@ -139,13 +139,13 @@ describe("UC-CORE-026 組建軍團", () => {
     const posted = { ...s, officials: s.officials.map((o) => (o.post === null ? { ...o, post: "chancellor" } : o)) };
     expect(canFormLegion(posted, REGIONS)).toBe(false);
   });
-  it("UC-CORE-026 legion IDs are never reused", () => {
+  it("UC-CORE-026a legion IDs are never reused", () => {
     let s = moveOut(form(court()));
     s = { ...s, army: { ...s.army, legions: [] } };
     s = form(s, 10000, "平北");
     expect(s.army.legions[0]?.id).toBe("legion-2");
   });
-  it("UC-CORE-026 name suggestions skip names in use and keep rngState", () => {
+  it("UC-CORE-026e name suggestions skip names in use and keep rngState", () => {
     const s = court();
     const pool = ["甲乙", "丙丁", "戊己", "庚辛"];
     const a = drawLegionNameSuggestions(s, pool);
@@ -177,7 +177,7 @@ function rej(o: { ok: boolean; state: GameState; reason?: string }, state: GameS
 }
 
 describe("UC-CORE-027 調兵遣將", () => {
-  it("UC-CORE-027 legionMoves lists free player neighbours", () => {
+  it("UC-CORE-027b legionMoves lists free player neighbours", () => {
     const inCap = form(court());
     expect(legionMoves(inCap, REGIONS, "legion-1")).toEqual(["a", "c"]);
     const inB = place(court(), { id: "legion-1", name: "甲乙", region: "b" });
@@ -190,7 +190,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     expect(legionMoves(moved, REGIONS, "legion-1")).toEqual([]);
     expect(legionMoves(inCap, REGIONS, "legion-999")).toEqual([]);
   });
-  it("UC-CORE-027 moving once per half-season", () => {
+  it("UC-CORE-027c moving once per half-season", () => {
     const s = form(court());
     const m = ok(moveLegion(s, REGIONS, "legion-1", "a"));
     expect(m.army.legions[0]).toMatchObject({ region: "a", movedTurn: s.turn });
@@ -201,7 +201,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     const earlier = { ...m, army: { ...m.army, legions: [{ ...m.army.legions[0]!, movedTurn: s.turn - 1 }] } };
     expect(ok(moveLegion(earlier, REGIONS, "legion-1", "b")).army.legions[0]?.region).toBe("b");
   });
-  it("UC-CORE-027 move rejections in order", () => {
+  it("UC-CORE-027d UC-CORE-027a move rejections in order; returning 軍團 do not occupy", () => {
     const s = form(court());
     const map = returnToMap(s);
     rej(moveLegion(map, REGIONS, "legion-1", "a"), map, "not-in-court");
@@ -219,7 +219,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     const passing = place(s, { region: "a", route: ["cap"] });
     expect(ok(moveLegion(passing, REGIONS, "legion-1", "a")).army.legions[0]?.region).toBe("a");
   });
-  it("UC-CORE-027 recallRoute is the shortest player path with a fixed tie-break", () => {
+  it("UC-CORE-027e recallRoute is the shortest player path with a fixed tie-break", () => {
     const at = (region: string) => place(court(), { id: "legion-1", region });
     expect(recallRoute(at("d"), REGIONS, "legion-1")).toEqual(["b", "a", "cap"]);
     expect(recallRoute(at("g"), REGIONS, "legion-1")).toEqual(["a", "cap"]);
@@ -230,7 +230,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     const blocked = place(at("g"), { region: "a" });
     expect(recallRoute(blocked, REGIONS, "legion-1")).toEqual(["a", "cap"]);
   });
-  it("UC-CORE-027 招回 outside the capital starts the march", () => {
+  it("UC-CORE-027f 招回 outside the capital starts the march", () => {
     const s = place(court(), { id: "legion-1", region: "d", movedTurn: 0 });
     const r = ok(recallLegion(s, REGIONS, "legion-1"));
     expect(r.army.legions[0]).toMatchObject({ region: "d", route: ["b", "a", "cap"] });
@@ -239,7 +239,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     expect(canRecall(r, REGIONS, "legion-1")).toBe(false);
     expect(canRecall(s, REGIONS, "legion-1")).toBe(true);
   });
-  it("UC-CORE-027 招回 in the capital disbands at once", () => {
+  it("UC-CORE-027f UC-CORE-027j 招回 in the capital disbands at once", () => {
     const base = court();
     const g = G(base, 0);
     const s = place({ ...base, army: { ...base.army, soldiers: 10000, training: 60 } }, { id: "legion-1", general: g, region: "cap", training: 50 });
@@ -250,7 +250,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     const empty = place({ ...base, army: { ...base.army, soldiers: 0, training: 80 } }, { region: "cap", training: 50 });
     expect(ok(recallLegion(empty, REGIONS, "legion-1")).army.training).toBe(50);
   });
-  it("UC-CORE-027 招回 rejections", () => {
+  it("UC-CORE-027g 招回 rejections", () => {
     const s = place(court(), { id: "legion-1", region: "d" });
     const map = returnToMap(s);
     rej(recallLegion(map, REGIONS, "legion-1"), map, "not-in-court");
@@ -261,7 +261,7 @@ describe("UC-CORE-027 調兵遣將", () => {
     rej(recallLegion(isl, REGIONS, "legion-1"), isl, "no-route");
     expect(canRecall(isl, REGIONS, "legion-1")).toBe(false);
   });
-  it("UC-CORE-027 rounding of the merge", () => {
+  it("UC-CORE-027j rounding of the merge", () => {
     const base = court();
     const s = place({ ...base, army: { ...base.army, soldiers: 20000, training: 51 } }, { id: "legion-1", region: "cap", training: 50 });
     expect(ok(recallLegion(s, REGIONS, "legion-1")).army.training).toBe(50);

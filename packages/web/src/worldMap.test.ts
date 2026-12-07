@@ -20,7 +20,7 @@ const withLegions = (legions: Legion[]): GameState => {
 };
 
 describe('renderWorldMap', () => {
-  it('UC-WEB-006 atlas mode marks stationed and returning 軍團 with badges inside their region buttons', () => {
+  it('UC-WEB-006f UC-WEB-006g atlas mode marks stationed and returning 軍團 with badges inside their region buttons', () => {
     const state = withLegions([
       legion({}),
       legion({ id: 'legion-2', name: '平南', region: 'zhongyuan', route: ['guanzhong'] }),
@@ -38,7 +38,7 @@ describe('renderWorldMap', () => {
     expect(html).toContain('id="map-legend"');
   });
 
-  it('UC-WEB-022 deploy mode renders badge buttons in plain cells, with no orders on the map', () => {
+  it('UC-WEB-022b deploy mode renders badge buttons in plain cells, with no orders on the map', () => {
     const state = withLegions([legion({})]);
     const html = renderWorldMap(state, uiText, gameText, { kind: 'deploy', legion: 'legion-1' });
     expect(html).toContain('id="deploy-map"');

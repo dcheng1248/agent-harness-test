@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { placeCourtOptions } from './courtOptions';
 
-describe('UC-WEB-007 placeCourtOptions', () => {
+describe('UC-WEB-007c placeCourtOptions', () => {
   it('right-aligned: list right edge meets the button right edge', () => {
     expect(placeCourtOptions({ left: 600, right: 1000 }, { left: 900, right: 940 }, { left: 0, right: 1000 }, 150)).toEqual({ left: 190, caretX: 130 });
   });

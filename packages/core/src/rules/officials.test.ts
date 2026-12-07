@@ -23,7 +23,7 @@ const REGIONS: RegionData[] = [
 const court = enterPalace(createInitialState(3, "承平", REGIONS, TEST_NAMES), "xuanzheng");
 
 describe("officials", () => {
-  it("UC-CORE-004 posts: 中樞, then 六部 尚書/侍郎, then each owned region's 知州/總兵", () => {
+  it("UC-CORE-004a posts: 中樞, then 六部 尚書/侍郎, then each owned region's 知州/總兵", () => {
     expect(listPosts(court).map((p) => p.id)).toEqual([
       "chancellor", "grand-general", "grand-tutor",
       "personnel-minister", "personnel-vice-minister", "revenue-minister", "revenue-vice-minister",
@@ -35,7 +35,7 @@ describe("officials", () => {
     expect(listPosts(court)[4]).toEqual({ id: "personnel-vice-minister", group: "ministry", department: "personnel", rank: "vice-minister" });
   });
 
-  it("UC-CORE-004 appointing an idle official replaces the holder, who becomes idle", () => {
+  it("UC-CORE-004e appointing an idle official replaces the holder, who becomes idle", () => {
     const idle = court.officials.find((o) => o.post === null)!;
     const holder = court.officials.find((o) => o.post === "chancellor")!;
     const out = appointOfficial(court, "chancellor", idle.id);
@@ -49,7 +49,7 @@ describe("officials", () => {
     expect(again.ok).toBe(true);
   });
 
-  it("UC-CORE-004 rejections leave the state unchanged", () => {
+  it("UC-CORE-004f rejections leave the state unchanged", () => {
     const idle = court.officials.find((o) => o.post === null)!.id;
     const held = court.officials.find((o) => o.post === "grand-tutor")!.id;
     const cases: [GameState, string, string, AppointRejection][] = [
@@ -71,7 +71,7 @@ describe("drawOfficial table", () => {
   const whereFirst = (pred: (v: number) => boolean) => {
     for (let r = 0; ; r += 1) if (pred(nextRandom(r).value)) return r;
   };
-  it("UC-CORE-018 drawOfficial uses the given ordinary table unless the outlier roll hits", () => {
+  it("UC-CORE-018f drawOfficial uses the given ordinary table unless the outlier roll hits", () => {
     const miss = whereFirst((v) => v >= BALANCE.officials.outlierChance);
     const { official } = drawOfficial(miss, "x", TEST_NAMES, new Set(), BALANCE.exam.ordinary);
     for (const [stat, v] of Object.entries(official.stats)) {
@@ -87,7 +87,7 @@ describe("drawOfficial table", () => {
 });
 
 describe("UC-CORE-004 賦閑", () => {
-  it("UC-CORE-004 a 將軍 is not 賦閑", () => {
+  it("UC-CORE-004g UC-CORE-004f a 將軍 is not 賦閑", () => {
     const regions: RegionData[] = [
       { id: "cap", owner: PLAYER_OWNER, capital: true, cell: { x: 0, y: 0 }, start },
       { id: "n", owner: PLAYER_OWNER, cell: { x: 1, y: 0 }, start },

@@ -32,13 +32,13 @@ const FIXTURE: RegionData[] = [
 ];
 
 describe("initial state", () => {
-  it("UC-CORE-001 same seed gives the same starting state", () => {
+  it("UC-CORE-001b same seed gives the same starting state", () => {
     expect(createInitialState(7, "承平", FIXTURE, TEST_NAMES)).toEqual(
       createInitialState(7, "承平", FIXTURE, TEST_NAMES),
     );
   });
 
-  it("UC-CORE-001 starting stats add up to the budget and stay within bounds", () => {
+  it("UC-CORE-001a starting stats add up to the budget and stay within bounds", () => {
     for (let seed = 0; seed < 500; seed += 1) {
       const { stats } = createInitialState(seed, "承平", FIXTURE, TEST_NAMES);
       expect(EMPEROR_STAT_IDS.reduce((sum, id) => sum + stats[id], 0)).toBe(
@@ -51,7 +51,7 @@ describe("initial state", () => {
     }
   });
 
-  it("UC-CORE-001 starting stats force tradeoffs across seeds", () => {
+  it("UC-CORE-001a starting stats force tradeoffs across seeds", () => {
     let found = false;
     for (let seed = 0; seed < 500; seed += 1) {
       const values = EMPEROR_STAT_IDS.map(
@@ -62,7 +62,7 @@ describe("initial state", () => {
     expect(found).toBe(true);
   });
 
-  it("UC-CORE-001 initial state starts at 元年春上, 朝, age 16, on the map", () => {
+  it("UC-CORE-001b initial state starts at 元年春上, 朝, age 16, on the map", () => {
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     expect(state).toMatchObject({
       schemaVersion: 11,
@@ -98,7 +98,7 @@ describe("initial state", () => {
     ]).toEqual([18, 3, "spring-late", "dusk"]);
   });
 
-  it("UC-CORE-014 copies region data into the state in order, keeping owners", () => {
+  it("UC-CORE-014b copies region data into the state in order, keeping owners", () => {
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     expect(state.regions).toEqual([
       {
@@ -117,7 +117,7 @@ describe("initial state", () => {
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
-  it("UC-CORE-014 changing the region data afterwards does not change the state", () => {
+  it("UC-CORE-014b changing the region data afterwards does not change the state", () => {
     const data: RegionData[] = [
       { ...FIXTURE[0]!, start: { ...FIXTURE[0]!.start } },
     ];
@@ -126,13 +126,13 @@ describe("initial state", () => {
     expect(state.regions[0]?.stats.morale).toBe(60);
   });
 
-  it("UC-CORE-014 region data does not change the emperor stats", () => {
+  it("UC-CORE-014c region data does not change the emperor stats", () => {
     const a = createInitialState(7, "承平", [], TEST_NAMES);
     const b = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     expect(b.stats).toEqual(a.stats);
   });
 
-  it("UC-CORE-004 a new game fills every post and adds the idle officials", () => {
+  it("UC-CORE-004b a new game fills every post and adds the idle officials", () => {
     const s = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     const posts = listPosts(s);
     expect(posts).toHaveLength(17);
@@ -148,7 +148,7 @@ describe("initial state", () => {
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
 
-  it("UC-CORE-004 official stats stay in the outlier bounds, and outliers occur", () => {
+  it("UC-CORE-004c official stats stay in the outlier bounds, and outliers occur", () => {
     let outside = false;
     for (let seed = 0; seed < 40; seed += 1)
       for (const o of createInitialState(seed, "承平", FIXTURE, TEST_NAMES).officials)
@@ -162,7 +162,7 @@ describe("initial state", () => {
     expect(outside).toBe(true);
   });
 
-  it("UC-CORE-004 reserved names are never generated; a pool too small throws", () => {
+  it("UC-CORE-004d reserved names are never generated; a pool too small throws", () => {
     const reserved = TEST_NAMES.surnames.slice(0, 4).flatMap((s) => TEST_NAMES.givenNames.map((g) => s + g)); // 40 names
     for (let seed = 0; seed < 20; seed += 1) {
       const names = createInitialState(seed, "承平", FIXTURE, { ...TEST_NAMES, reserved }).officials.map((o) => o.name);
@@ -172,7 +172,7 @@ describe("initial state", () => {
     expect(() => createInitialState(7, "承平", FIXTURE, tiny)).toThrow();
   });
 
-  it("UC-CORE-014 the stat registry lists emperor, nation and region stats with their bounds", () => {
+  it("UC-CORE-014a the stat registry lists emperor, nation and region stats with their bounds", () => {
     expect(STAT_REGISTRY.map((s) => s.id)).toEqual([...STAT_IDS]);
     expect([...STAT_IDS]).toEqual([
       "health",
@@ -219,7 +219,7 @@ describe("initial state", () => {
     }
   });
 
-  it("UC-CORE-020 copies the building data into works with no progress", () => {
+  it("UC-CORE-020a copies the building data into works with no progress", () => {
     const plain = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES, TEST_BUILDINGS);
     expect(state.works).toEqual({
@@ -234,7 +234,7 @@ describe("initial state", () => {
     expect(state.rngState).toBe(plain.rngState);
   });
 
-  it("UC-CORE-021 a new game starts at 平 with no levy", () => {
+  it("UC-CORE-021a a new game starts at 平 with no levy", () => {
     const plain = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES, TEST_BUILDINGS);
     expect(state.revenue).toEqual({ taxLevel: "normal", leviedTurn: null });
@@ -242,7 +242,7 @@ describe("initial state", () => {
     expect(state.rngState).toBe(plain.rngState);
   });
 
-  it("UC-CORE-023 a new game has no 祭祀 recorded", () => {
+  it("UC-CORE-023a a new game has no 祭祀 recorded", () => {
     const state = createInitialState(7, "承平", FIXTURE, TEST_NAMES);
     expect(state.rites).toEqual({ sacrificeTurn: null });
   });

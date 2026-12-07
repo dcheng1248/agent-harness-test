@@ -32,7 +32,7 @@ function ok<T extends { ok: boolean; state: GameState }>(o: T): GameState {
 const morales = (s: GameState) => s.regions.map((r) => r.stats.morale);
 
 describe("setTaxLevel", () => {
-  it("UC-CORE-021 setTaxLevel sets the level during 早朝, repeatably", () => {
+  it("UC-CORE-021b setTaxLevel sets the level during 早朝, repeatably", () => {
     const start = court();
     const first = setTaxLevel(start, "heavy");
     const second = setTaxLevel(ok(first), "light");
@@ -42,7 +42,7 @@ describe("setTaxLevel", () => {
     expect(end.actionPoint).toBe(start.actionPoint);
     expect(end.rngState).toBe(start.rngState);
   });
-  it("UC-CORE-021 setTaxLevel rejections in order", () => {
+  it("UC-CORE-021b setTaxLevel rejections in order", () => {
     const map = court({ location: "map" });
     expect(setTaxLevel(map, "bogus" as TaxLevelId)).toEqual({ ok: false, reason: "not-in-court", state: map });
     expect(setTaxLevel(map, "heavy").state).toBe(map);
@@ -57,7 +57,7 @@ describe("setTaxLevel", () => {
 });
 
 describe("expectedTax and nextCollection", () => {
-  it("UC-CORE-021 expectedTax lists player regions at a level", () => {
+  it("UC-CORE-021e expectedTax lists player regions at a level", () => {
     expect(expectedTax(court())).toEqual([
       { region: "a", tax: 360000 },
       { region: "b", tax: 189000 },
@@ -71,7 +71,7 @@ describe("expectedTax and nextCollection", () => {
       { region: "b", tax: 141750 },
     ]);
   });
-  it("UC-CORE-021 nextCollection", () => {
+  it("UC-CORE-021f nextCollection", () => {
     expect(nextCollection({ turn: 0 })).toBe("autumn-early");
     expect(nextCollection({ turn: 3 })).toBe("autumn-early");
     expect(nextCollection({ turn: 4 })).toBe("spring-early");
@@ -80,11 +80,11 @@ describe("expectedTax and nextCollection", () => {
 });
 
 describe("extra levy", () => {
-  it("UC-CORE-022 levyAmount is half a collection at the current level", () => {
+  it("UC-CORE-022a levyAmount is half a collection at the current level", () => {
     expect(levyAmount(court())).toBe(274500);
     expect(levyAmount(ok(setTaxLevel(court(), "very-heavy")))).toBe(411750);
   });
-  it("UC-CORE-022 levy adds to 國庫, cuts 民心 and stamps the turn", () => {
+  it("UC-CORE-022b levy adds to 國庫, cuts 民心 and stamps the turn", () => {
     const start = court();
     const out = levy(start);
     expect(out).toMatchObject({ ok: true, amount: 274500 });
@@ -95,12 +95,12 @@ describe("extra levy", () => {
     expect(s.actionPoint).toBe(start.actionPoint);
     expect(s.rngState).toBe(start.rngState);
   });
-  it("UC-CORE-022 levy stops 民心 at 0", () => {
+  it("UC-CORE-022b levy stops 民心 at 0", () => {
     const start = court();
     const low = { ...start, regions: start.regions.map((r, i) => (i === 0 ? { ...r, stats: { ...r.stats, morale: 4 } } : r)) };
     expect(morales(ok(levy(low)))[0]).toBe(0);
   });
-  it("UC-CORE-022 once per 早朝", () => {
+  it("UC-CORE-022c once per 早朝", () => {
     const used = ok(levy(court()));
     expect(canLevy(used)).toBe(false);
     expect(levy(used)).toMatchObject({ ok: false, reason: "already-used" });
@@ -108,7 +108,7 @@ describe("extra levy", () => {
     expect(canLevy(next)).toBe(true);
     expect(levy(next).ok).toBe(true);
   });
-  it("UC-CORE-022 rejections in order", () => {
+  it("UC-CORE-022c rejections in order", () => {
     const map = court({ location: "map" });
     expect(levy(map)).toEqual({ ok: false, reason: "not-in-court", state: map });
     expect(levy(court({ dead: true }))).toMatchObject({ ok: false, reason: "not-in-court" });
@@ -116,7 +116,7 @@ describe("extra levy", () => {
     expect(levy({ ...used, location: "map" })).toMatchObject({ reason: "not-in-court" });
     expect(levy(used)).toMatchObject({ ok: false, reason: "already-used" });
   });
-  it("UC-CORE-022 with no player regions the levy is 0 but allowed", () => {
+  it("UC-CORE-022a UC-CORE-022b with no player regions the levy is 0 but allowed", () => {
     const foreign = court();
     const s = { ...foreign, regions: foreign.regions.map((r) => ({ ...r, owner: "foreign" })) };
     expect(levyAmount(s)).toBe(0);

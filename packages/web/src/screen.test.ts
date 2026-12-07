@@ -87,7 +87,7 @@ function inChongwen(state: GameState = newState()): Screen {
 }
 
 describe('start game', () => {
-  it('UC-WEB-002 startGame opens the 年號 screen with seeded suggestions', () => {
+  it('UC-WEB-002b startGame opens the 年號 screen with seeded suggestions', () => {
     expect(startGame(42, gameText.eraNamePool)).toEqual({
       screen: 'era',
       seed: 42,
@@ -99,20 +99,20 @@ describe('start game', () => {
 });
 
 describe('年號', () => {
-  it('UC-WEB-003 a valid 年號 starts the game', () => {
+  it('UC-WEB-003b a valid 年號 starts the game', () => {
     expect(chooseEraName(era, ' 承平 ', regions, names, gameText.buildings)).toEqual({
       screen: 'play',
       state: newState(),
     });
   });
 
-  it('UC-WEB-003 an invalid 年號 shows the error and keeps the typed text', () => {
+  it('UC-WEB-003c an invalid 年號 shows the error and keeps the typed text', () => {
     for (const input of ['承', 'abc', '<b>']) {
       expect(chooseEraName(era, input, regions, names, gameText.buildings)).toEqual({ ...era, error: true, draft: input });
     }
   });
 
-  it('UC-WEB-003 chooseEraName on another screen is unchanged', () => {
+  it('UC-WEB-003b chooseEraName on another screen is unchanged', () => {
     const title: Screen = { screen: 'title' };
     expect(chooseEraName(title, '承平', regions, names, gameText.buildings)).toBe(title);
   });
@@ -127,14 +127,14 @@ function fourthAction(): Screen {
 }
 
 describe('palace loop', () => {
-  it('UC-WEB-004 entering a palace and going back keep the action point', () => {
+  it('UC-WEB-004e entering a palace and going back keep the action point', () => {
     const start = play(newState());
     const inside = goToPalace(start, 'chongwen');
     expect(inside).toEqual(play(enterPalace(newState(), 'chongwen')));
     expect(goToMap(inside)).toEqual(start);
   });
 
-  it('UC-WEB-004 an action shows its result', () => {
+  it('UC-WEB-004g an action shows its result', () => {
     const before = newState();
     const outcome = takeAction(enterPalace(before, 'chongwen'), 'study');
     if (!outcome.ok) throw new Error('rejected');
@@ -149,7 +149,7 @@ describe('palace loop', () => {
     expect(outcome.state.location).toBe('map');
   });
 
-  it('UC-WEB-004 the 4th action shows the turn summary', () => {
+  it('UC-WEB-004h the 4th action shows the turn summary', () => {
     let screen: Screen = play(newState());
     for (let i = 0; i < 3; i += 1) {
       screen = continueToMap(performAction(goToPalace(screen, 'yangxin'), 'rest'));
@@ -175,20 +175,20 @@ describe('palace loop', () => {
     expect(continueToMap(summary)).toEqual(play(outcome.state));
   });
 
-  it('UC-WEB-004 the summary screen carries the economy report', () => {
+  it('UC-WEB-004h the summary screen carries the economy report', () => {
     const summary = fourthAction();
     if (summary.screen !== 'summary') throw new Error('expected summary');
     expect(summary.economy.upkeep).toBe(120000);
   });
 
-  it('UC-WEB-004 a rejected action leaves the screen unchanged', () => {
+  it('UC-WEB-004g a rejected action leaves the screen unchanged', () => {
     const onMap = play(newState());
     expect(performAction(onMap, 'study')).toBe(onMap);
     const inside = inChongwen();
     expect(performAction(inside, 'rest')).toBe(inside);
   });
 
-  it('UC-WEB-004 transitions on the wrong screen kind are unchanged', () => {
+  it('UC-WEB-004h transitions on the wrong screen kind are unchanged', () => {
     const title: Screen = { screen: 'title' };
     expect(goToPalace(title, 'chongwen')).toBe(title);
     expect(goToMap(title)).toBe(title);
@@ -203,7 +203,7 @@ describe('輿圖', () => {
     return continueToMap(performAction(inChongwen(), 'study'));
   }
 
-  it('UC-WEB-006 opening 輿圖 from 崇文館 uses no action point and closing returns to 崇文館', () => {
+  it('UC-WEB-006a opening 輿圖 from 崇文館 uses no action point and closing returns to 崇文館', () => {
     const screen = goToPalace(afterOneAction(), 'chongwen');
     if (screen.screen !== 'play') throw new Error('unexpected');
     expect(screen.state.actionPoint).toBe(1);
@@ -218,7 +218,7 @@ describe('輿圖', () => {
     expect(closed.state).toBe(screen.state);
   });
 
-  it('UC-WEB-006 輿圖 cannot be opened from the map, another palace, a result, a summary or the title', () => {
+  it('UC-WEB-006a 輿圖 cannot be opened from the map, another palace, a result, a summary or the title', () => {
     const screens: Screen[] = [
       afterOneAction(),
       goToPalace(afterOneAction(), 'yuhuayuan'),
@@ -231,7 +231,7 @@ describe('輿圖', () => {
     for (const x of screens) expect(openAtlas(x)).toBe(x);
   });
 
-  it('UC-WEB-006 selectAtlasRegion selects, switches and clears a region, keeping the state', () => {
+  it('UC-WEB-006c selectAtlasRegion selects, switches and clears a region, keeping the state', () => {
     const atlas = openAtlas(goToPalace(afterOneAction(), 'chongwen'));
     if (atlas.screen !== 'atlas') throw new Error('unexpected');
     const { state } = atlas;
@@ -249,28 +249,28 @@ describe('輿圖', () => {
     expect(selectAtlasRegion(title, 'shangjing')).toBe(title);
   });
 
-  it('UC-WEB-006 closing 輿圖 drops the selected region', () => {
+  it('UC-WEB-006e closing 輿圖 drops the selected region', () => {
     const play = goToPalace(afterOneAction(), 'chongwen');
     const selected = selectAtlasRegion(openAtlas(play), 'shangjing');
     expect(closeAtlas(selected)).toEqual(play);
     expect('region' in openAtlas(closeAtlas(selected))).toBe(false);
   });
 
-  it('UC-WEB-006 closeAtlas on another screen is unchanged', () => {
+  it('UC-WEB-006e closeAtlas on another screen is unchanged', () => {
     const title: Screen = { screen: 'title' };
     expect(closeAtlas(title)).toBe(title);
   });
 });
 
 describe('ending', () => {
-  it('UC-WEB-005 death goes to the ending', () => {
+  it('UC-WEB-005b death goes to the ending', () => {
     const state = { ...newState(), stats: { ...newState().stats, health: 1 } };
     const result = performAction(inChongwen(state), 'study');
     expect(result.screen).toBe('ending');
     if (result.screen === 'ending') expect(result.state.dead).toBe(true);
   });
 
-  it('UC-WEB-005 death from aging on the 4th action goes to the ending, not the summary', () => {
+  it('UC-WEB-005b death from aging on the 4th action goes to the ending, not the summary', () => {
     const base = newState();
     // age 46 at turn 240: aging costs 2; study costs about 1, so 健康 3 survives the action only
     const aged: GameState = {
@@ -286,7 +286,7 @@ describe('ending', () => {
     if (result.screen === 'ending') expect(result.state.dead).toBe(true);
   });
 
-  it('UC-WEB-005 restart returns to the title screen', () => {
+  it('UC-WEB-005c restart returns to the title screen', () => {
     expect(restart()).toEqual({ screen: 'title' });
   });
 });
@@ -296,7 +296,7 @@ function inCourt(): Screen {
 }
 
 describe('宣政殿', () => {
-  it('UC-WEB-007 toggling departments in 宣政殿 opens, switches and closes without changing the state', () => {
+  it('UC-WEB-007c UC-WEB-007k toggling departments in 宣政殿 opens, switches and closes without changing the state', () => {
     const court = inCourt();
     if (court.screen !== 'play') throw new Error('unexpected');
     const ap = court.state.actionPoint;
@@ -316,7 +316,7 @@ describe('宣政殿', () => {
     for (const s of [opened, switched, closed]) expect(s.state.actionPoint).toBe(ap);
   });
 
-  it('UC-WEB-007 退 closes the list, moves the clock to 午, and 宣政殿 cannot be re-entered', () => {
+  it('UC-WEB-007d 退 closes the list, moves the clock to 午, and 宣政殿 cannot be re-entered', () => {
     const back = goToMap(toggleDepartment(inCourt(), 'personnel'));
     if (back.screen !== 'play') throw new Error('unexpected');
     expect([back.state.location, back.state.actionPoint, back.department]).toEqual(['map', 1, undefined]);
@@ -325,7 +325,7 @@ describe('宣政殿', () => {
     expect(again.state).toBe(back.state);
   });
 
-  it('UC-WEB-007 toggleDepartment elsewhere or with an unknown ID is unchanged', () => {
+  it('UC-WEB-007k toggleDepartment elsewhere or with an unknown ID is unchanged', () => {
     const screens: Screen[] = [play(newState()), inChongwen(), { screen: 'title' }];
     for (const x of screens) expect(toggleDepartment(x, 'personnel')).toBe(x);
     const court = inCourt();
@@ -341,7 +341,7 @@ describe('官員任命', () => {
     return s;
   }
 
-  it('UC-WEB-007 only 官員任命 opens, only during 早朝', () => {
+  it('UC-WEB-007e only 官員任命 opens, only during 早朝', () => {
     const court = toggleDepartment(inCourt(), 'personnel');
     if (court.screen !== 'play') throw new Error('unexpected');
     const opened = chooseCourtOption(court, 'appoint-officials', notables, names);
@@ -352,7 +352,7 @@ describe('官員任命', () => {
     expect(chooseCourtOption(onMap, 'appoint-officials', notables, names)).toBe(onMap);
   });
 
-  it('UC-WEB-008 selecting a post, sorting and appointing', () => {
+  it('UC-WEB-008b UC-WEB-008c UC-WEB-008d selecting a post, sorting and appointing', () => {
     const s = appointScreen();
     const selected = selectPost(s, 'chancellor');
     if (selected.screen !== 'appoint') throw new Error('unexpected');
@@ -376,14 +376,14 @@ describe('官員任命', () => {
     expect(appoint(ready, heldId)).toBe(ready);
   });
 
-  it('UC-WEB-008 selecting keeps the sort', () => {
+  it('UC-WEB-008c selecting keeps the sort', () => {
     const s = sortIdle(appointScreen(), 'military');
     const selected = selectPost(s, 'chancellor');
     if (selected.screen !== 'appoint') throw new Error('unexpected');
     expect([selected.post, selected.sort]).toEqual(['chancellor', 'military']);
   });
 
-  it('UC-WEB-008 back to posts and back to 宣政殿', () => {
+  it('UC-WEB-008e back to posts and back to 宣政殿', () => {
     const s = appointScreen();
     const cancelled = cancelPost({ ...s, post: 'chancellor' });
     if (cancelled.screen !== 'appoint') throw new Error('unexpected');
@@ -401,7 +401,7 @@ describe('官員任命', () => {
     expect(appoint(onPlay, 'official-1')).toBe(onPlay);
   });
 
-  it('UC-WEB-008 idleOfficials leaves out a 將軍', () => {
+  it('UC-WEB-008b idleOfficials leaves out a 將軍', () => {
     const { state } = appointScreen();
     const general = idleOfficials(state)[0]!;
     const formed = formLegion(state, gameText.regions, general.id, BALANCE.army.step, '征西');
@@ -409,7 +409,7 @@ describe('官員任命', () => {
     expect(idleOfficials(formed.state).map((o) => o.id)).not.toContain(general.id);
   });
 
-  it('UC-WEB-008 idleOfficials order', () => {
+  it('UC-WEB-008c idleOfficials order', () => {
     const { state } = appointScreen();
     const idle = state.officials.filter((o) => o.post === null);
     expect(idleOfficials(state)).toEqual(idle);
@@ -435,14 +435,14 @@ describe('舉薦人選', () => {
     return s;
   }
 
-  it('UC-WEB-009 opening 舉薦人選 draws a candidate for this half-season', () => {
+  it('UC-WEB-009a opening 舉薦人選 draws a candidate for this half-season', () => {
     const s = recommendScreen();
     expect(s.state.recommendation?.turn).toBe(s.state.turn);
     expect(s.state.recommendation?.candidate).not.toBeNull();
     expect(s.state.actionPoint).toBe(0);
   });
 
-  it('UC-WEB-009 accepting hires a 賦閑 official and returns to 吏部', () => {
+  it('UC-WEB-009c accepting hires a 賦閑 official and returns to 吏部', () => {
     const s = recommendScreen();
     const before = s.state.officials.length;
     const done = acceptRecommendation(s);
@@ -453,7 +453,7 @@ describe('舉薦人選', () => {
     expect(done.state.officials.at(-1)!.post).toBeNull();
   });
 
-  it('UC-WEB-009 declining keeps the officials and a second 舉薦 is refused', () => {
+  it('UC-WEB-009c UC-WEB-009e declining keeps the officials and a second 舉薦 is refused', () => {
     const s = recommendScreen();
     const done = declineRecommendation(s);
     if (done.screen !== 'play') throw new Error('unexpected');
@@ -465,20 +465,20 @@ describe('舉薦人選', () => {
     expect(again.screen).toBe('play');
   });
 
-  it('UC-WEB-009 accept and decline do nothing outside the 舉薦 screen', () => {
+  it('UC-WEB-009c accept and decline do nothing outside the 舉薦 screen', () => {
     const onPlay = play(newState());
     expect(acceptRecommendation(onPlay)).toBe(onPlay);
     expect(declineRecommendation(onPlay)).toBe(onPlay);
   });
 
-  it('UC-WEB-009 a decision with no candidate leaves the screen unchanged', () => {
+  it('UC-WEB-009d a decision with no candidate leaves the screen unchanged', () => {
     const s = recommendScreen();
     const empty: Recommend = { ...s, state: { ...s.state, recommendation: { turn: s.state.turn, candidate: null } } };
     expect(acceptRecommendation(empty)).toBe(empty);
     expect(declineRecommendation(empty)).toBe(empty);
   });
 
-  it('UC-WEB-009 backToCourt returns from 舉薦人選 to 吏部', () => {
+  it('UC-WEB-009d backToCourt returns from 舉薦人選 to 吏部', () => {
     const s = recommendScreen();
     expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'personnel' });
   });
@@ -518,7 +518,7 @@ describe('screenshot scenarios', () => {
     return cur;
   }
 
-  it('UC-WEB-009 the screenshot scenarios reach an ordinary candidate and a 名臣 with the harness seed', () => {
+  it('UC-WEB-009a the screenshot scenarios reach an ordinary candidate and a 名臣 with the harness seed', () => {
     expect(candidateOf(open(toCourt())).notable).toBeNull();
     let s: Screen = toCourt();
     for (const use of NOTABLE_PATH) {
@@ -539,13 +539,13 @@ describe('開科取士', () => {
     return s;
   }
 
-  it('UC-WEB-010 hold-exams opens the exam screen with the drawn candidates', () => {
+  it('UC-WEB-010a hold-exams opens the exam screen with the drawn candidates', () => {
     const s = examScreen();
     expect(s.picks).toEqual([]);
     expect(s.state.exam?.candidates).toHaveLength(BALANCE.exam.candidates);
   });
 
-  it('UC-WEB-007 hold-exams does nothing at turn 8 or once held this year', () => {
+  it('UC-WEB-007h hold-exams does nothing at turn 8 or once held this year', () => {
     const late = personnel();
     if (late.screen !== 'play') throw new Error('unexpected');
     const t8: Screen = { ...late, state: { ...late.state, turn: 8 } };
@@ -554,7 +554,7 @@ describe('開科取士', () => {
     expect(chooseCourtOption(done, 'hold-exams', notables, names)).toBe(done);
   });
 
-  it('UC-WEB-010 toggleExamPick adds in ascending order and removes on a second toggle', () => {
+  it('UC-WEB-010c toggleExamPick adds in ascending order and removes on a second toggle', () => {
     let s: Screen = examScreen();
     s = toggleExamPick(s, 3);
     s = toggleExamPick(s, 1);
@@ -563,7 +563,7 @@ describe('開科取士', () => {
     expect((s as Exam).picks).toEqual([1]);
   });
 
-  it('UC-WEB-010 toggleExamPick ignores bad input and other screens', () => {
+  it('UC-WEB-010c toggleExamPick ignores bad input and other screens', () => {
     const s = examScreen();
     for (const bad of [NaN, -1, 30, 1.5]) expect(toggleExamPick(s, bad)).toBe(s);
     expect(toggleExamPick(inCourt(), 0)).toEqual(inCourt());
@@ -571,7 +571,7 @@ describe('開科取士', () => {
     expect(toggleExamPick(other, 0)).toBe(other);
   });
 
-  it('UC-WEB-010 sortExam keeps picks and ignores unknown stats and other screens', () => {
+  it('UC-WEB-010d sortExam keeps picks and ignores unknown stats and other screens', () => {
     const s = toggleExamPick(examScreen(), 2);
     const sorted = sortExam(s, 'military') as Exam;
     expect(sorted.sort).toBe('military');
@@ -581,7 +581,7 @@ describe('開科取士', () => {
     expect(sortExam(other, 'military')).toBe(other);
   });
 
-  it('UC-WEB-010 examCandidates orders by stat descending with ties by index', () => {
+  it('UC-WEB-010d examCandidates orders by stat descending with ties by index', () => {
     const { state } = examScreen();
     const all = state.exam!.candidates!;
     expect(examCandidates(state).map((c) => c.index)).toEqual(all.map((_, i) => i));
@@ -596,7 +596,7 @@ describe('開科取士', () => {
     expect(examCandidates(newState())).toEqual([]);
   });
 
-  it('UC-WEB-010 confirmExamPicks hires the picks and returns to 吏部', () => {
+  it('UC-WEB-010e confirmExamPicks hires the picks and returns to 吏部', () => {
     const s = toggleExamPick(toggleExamPick(examScreen(), 0), 2) as Exam;
     const done = confirmExamPicks(s);
     expect(done.screen).toBe('play');
@@ -606,7 +606,7 @@ describe('開科取士', () => {
     expect(canHoldExam(done.state)).toBe(false);
   });
 
-  it('UC-WEB-010 confirming with no picks hires nobody; core rejection keeps the screen', () => {
+  it('UC-WEB-010e confirming with no picks hires nobody; core rejection keeps the screen', () => {
     const s = examScreen();
     const done = confirmExamPicks(s);
     expect(done.screen).toBe('play');
@@ -618,13 +618,13 @@ describe('開科取士', () => {
     expect(confirmExamPicks(other)).toBe(other);
   });
 
-  it('UC-WEB-010 backToCourt from exam returns to 宣政殿 吏部', () => {
+  it('UC-WEB-010e backToCourt from exam returns to 宣政殿 吏部', () => {
     const s = examScreen();
     const back = backToCourt(s);
     expect(back).toEqual({ screen: 'play', state: s.state, department: 'personnel' });
   });
 
-  it('UC-WEB-010 the non-exam-year screenshot path reaches 二年', () => {
+  it('UC-WEB-007h the non-exam-year screenshot path reaches 二年', () => {
     const regionsAll = gameText.regions;
     let s = chooseEraName(startGame(42, gameText.eraNamePool), '承平', regionsAll, names, gameText.buildings);
     for (let i = 0; i < 32; i += 1) {
@@ -659,7 +659,7 @@ describe('工部', () => {
     return s;
   };
 
-  it('UC-WEB-003 the started state has one building per building passed', () => {
+  it('UC-WEB-003b the started state has one building per building passed', () => {
     let s = startGame(42, gameText.eraNamePool);
     s = chooseEraName(s, '承平', regions, names, buildings);
     if (s.screen !== 'play') throw new Error('unexpected');
@@ -669,7 +669,7 @@ describe('工部', () => {
     expect(few.state.works.buildings).toHaveLength(2);
   });
 
-  it('UC-WEB-007 recruit, release and build options open their screens', () => {
+  it('UC-WEB-007e recruit, release and build options open their screens', () => {
     const c = court();
     const s = chooseCourtOption(c, 'recruit-artisans', notables, names);
     expect(s).toMatchObject({ screen: 'recruit', count: step });
@@ -683,14 +683,14 @@ describe('工部', () => {
     });
   });
 
-  it('UC-WEB-007 recruit is refused once used and release without idle 工匠', () => {
+  it('UC-WEB-007f UC-WEB-007g recruit is refused once used and release without idle 工匠', () => {
     const c = court();
     expect(chooseCourtOption(c, 'release-artisans', notables, names)).toBe(c);
     const used = withArtisans();
     expect(chooseCourtOption(used, 'recruit-artisans', notables, names)).toBe(used);
   });
 
-  it('UC-WEB-011 stepCount moves one step and stops at both ends', () => {
+  it('UC-WEB-011b stepCount moves one step and stops at both ends', () => {
     const s = recruitScreen();
     expect(stepCount(s, 1)).toMatchObject({ screen: 'recruit', count: 2 * step });
     expect(stepCount(s, -1)).toBe(s);
@@ -699,7 +699,7 @@ describe('工部', () => {
     expect(stepCount(top, 1)).toBe(top);
   });
 
-  it('UC-WEB-011 confirmRecruit recruits and returns to 工部', () => {
+  it('UC-WEB-011c confirmRecruit recruits and returns to 工部', () => {
     const s = stepCount(recruitScreen(), 1);
     const done = confirmRecruit(s);
     if (done.screen !== 'play' || s.screen !== 'recruit') throw new Error('unexpected');
@@ -708,13 +708,13 @@ describe('工部', () => {
     expect(canRecruit(done.state)).toBe(false);
   });
 
-  it('UC-WEB-011 backToCourt from recruit, release and build opens 工部 unchanged', () => {
+  it('UC-WEB-011d backToCourt from recruit, release and build opens 工部 unchanged', () => {
     for (const s of [recruitScreen(), releaseScreen(), buildScreen()]) {
       expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'works' });
     }
   });
 
-  it('UC-WEB-011 count transitions on other screens are unchanged', () => {
+  it('UC-WEB-011b count transitions on other screens are unchanged', () => {
     const c = court();
     expect(stepCount(c, 1)).toBe(c);
     expect(maxCount(c)).toBe(c);
@@ -725,7 +725,7 @@ describe('工部', () => {
     expect(confirmRelease(r)).toBe(r);
   });
 
-  it('UC-WEB-012 the release picker runs from one step to the idle 工匠', () => {
+  it('UC-WEB-012a the release picker runs from one step to the idle 工匠', () => {
     const s = releaseScreen();
     const idle = idleArtisans(s.state);
     expect(stepCount(s, -1)).toBe(s);
@@ -734,7 +734,7 @@ describe('工部', () => {
     expect(stepCount(s, 1)).toMatchObject({ count: 2 * step });
   });
 
-  it('UC-WEB-012 confirmRelease lowers 工匠 and returns to 工部', () => {
+  it('UC-WEB-012b confirmRelease lowers 工匠 and returns to 工部', () => {
     const s = releaseScreen();
     const done = confirmRelease(s);
     if (done.screen !== 'play') throw new Error('unexpected');
@@ -745,7 +745,7 @@ describe('工部', () => {
     expect(all.state.works.artisans).toBe(0);
   });
 
-  it('UC-WEB-013 changeAssignment moves one step and stays on build', () => {
+  it('UC-WEB-013c changeAssignment moves one step and stays on build', () => {
     const s = buildScreen();
     const up = changeAssignment(s, 'observatory', 1);
     if (up.screen !== 'build') throw new Error('unexpected');
@@ -755,7 +755,7 @@ describe('工部', () => {
     expect(down.state.works.buildings.find((b) => b.id === 'observatory')!.assigned).toBe(0);
   });
 
-  it('UC-WEB-013 changeAssignment refuses what core refuses', () => {
+  it('UC-WEB-013c changeAssignment refuses what core refuses', () => {
     const s = buildScreen();
     expect(changeAssignment(s, 'observatory', -1)).toBe(s);
     expect(changeAssignment(s, 'no-such-building', 1)).toBe(s);
@@ -775,7 +775,7 @@ describe('工部', () => {
     expect(changeAssignment(idle, 'observatory', 1)).toBe(idle);
   });
 
-  it('UC-WEB-004 a turn that completes a building lists it in the summary', () => {
+  it('UC-WEB-004k a turn that completes a building lists it in the summary', () => {
     const s = buildScreen();
     const nearly: Screen = {
       ...s,
@@ -796,7 +796,7 @@ describe('工部', () => {
     expect(summary.completed).toEqual(['observatory']);
   });
 
-  it('UC-WEB-013 the summary screenshot path completes 觀星臺', () => {
+  it('UC-WEB-013c the summary screenshot path completes 觀星臺', () => {
     let s = startGame(harnessSeedOf(), gameText.eraNamePool);
     s = chooseEraName(s, (s as Extract<Screen, { screen: 'era' }>).suggestions[0]!, regions, names, buildings);
     s = toggleDepartment(goToPalace(s, 'xuanzheng'), 'works');
@@ -829,7 +829,7 @@ describe('戶部 screens', () => {
   const open = (id: 'adjust-taxes' | 'extra-levy' | 'budget-sheet'): Screen =>
     chooseCourtOption(play, id, notables, names);
 
-  it('UC-WEB-007 戶部 options open their screens', () => {
+  it('UC-WEB-007e 戶部 options open their screens', () => {
     expect(open('adjust-taxes')).toEqual({ screen: 'taxes', state: court });
     expect(open('budget-sheet')).toEqual({ screen: 'budget', state: court });
     expect(open('extra-levy')).toEqual({ screen: 'levy', state: court });
@@ -837,7 +837,7 @@ describe('戶部 screens', () => {
     expect(chooseCourtOption(used, 'extra-levy', notables, names)).toBe(used);
   });
 
-  it('UC-WEB-014 setTax saves the level and stays', () => {
+  it('UC-WEB-014c setTax saves the level and stays', () => {
     const taxes = open('adjust-taxes');
     for (const level of ['heavy', 'light'] as const) {
       const next = setTax(taxes, level);
@@ -850,7 +850,7 @@ describe('戶部 screens', () => {
     expect(setTax(taxes, 'bogus' as never)).toBe(taxes);
   });
 
-  it('UC-WEB-015 confirmLevy levies once and records the amount', () => {
+  it('UC-WEB-015b confirmLevy levies once and records the amount', () => {
     const levy = open('extra-levy');
     const done = confirmLevy(levy);
     if (done.screen !== 'levy') throw new Error('expected levy');
@@ -861,7 +861,7 @@ describe('戶部 screens', () => {
     expect(confirmLevy(taxes)).toBe(taxes);
   });
 
-  it('UC-WEB-014 UC-WEB-015 UC-WEB-016 backToCourt opens 戶部', () => {
+  it('UC-WEB-014d UC-WEB-015c UC-WEB-016b backToCourt opens 戶部', () => {
     for (const id of ['adjust-taxes', 'extra-levy', 'budget-sheet'] as const) {
       expect(backToCourt(open(id))).toEqual({ screen: 'play', state: court, department: 'revenue' });
     }
@@ -877,14 +877,14 @@ describe('祭祀 screens', () => {
   const courtScreen: Screen = { screen: 'play', state: court, department: 'rites' };
   const sacrificeScreen: Screen = { screen: 'sacrifice', state: court };
 
-  it('UC-WEB-007 祭祀 opens its screen once per reign year', () => {
+  it('UC-WEB-007i 祭祀 opens its screen once per reign year', () => {
     expect(chooseCourtOption(courtScreen, 'hold-sacrifice', notables, names)).toEqual(sacrificeScreen);
     const used: Screen = { screen: 'play', state: { ...court, rites: { sacrificeTurn: court.turn } }, department: 'rites' };
     expect(chooseCourtOption(used, 'hold-sacrifice', notables, names)).toBe(used);
     expect(chooseCourtOption(courtScreen, 'conduct-diplomacy', notables, names)).toBe(courtScreen);
   });
 
-  it('UC-WEB-017 confirmSacrifice holds it and returns to 禮部', () => {
+  it('UC-WEB-017b confirmSacrifice holds it and returns to 禮部', () => {
     const done = confirmSacrifice(sacrificeScreen);
     if (done.screen !== 'play') throw new Error('expected play');
     expect(done.department).toBe('rites');
@@ -896,21 +896,21 @@ describe('祭祀 screens', () => {
     expect(confirmSacrifice(courtScreen)).toBe(courtScreen);
   });
 
-  it('UC-WEB-017 返回 does not hold it', () => {
+  it('UC-WEB-017c 返回 does not hold it', () => {
     const back = backToCourt(sacrificeScreen);
     expect(back).toEqual(courtScreen);
     if (back.screen !== 'play') throw new Error('expected play');
     expect(back.state).toBe(court);
   });
 
-  it('UC-WEB-007 leaving after 祭祀 lands on 夕', () => {
+  it('UC-WEB-007d leaving after 祭祀 lands on 夕', () => {
     const left = goToMap(confirmSacrifice(sacrificeScreen));
     if (left.screen !== 'play') throw new Error('expected play');
     expect(left.state.location).toBe('map');
     expect(left.state.actionPoint).toBe(2);
   });
 
-  it('UC-WEB-007 after 祭祀 the other 禮部 and 戶部 options still work', () => {
+  it('UC-WEB-007i after 祭祀 the other 禮部 and 戶部 options still work', () => {
     const done = confirmSacrifice(sacrificeScreen);
     expect(chooseCourtOption(done, 'adjust-taxes', notables, names).screen).toBe('taxes');
     expect(chooseCourtOption(done, 'hold-sacrifice', notables, names)).toBe(done);
@@ -931,7 +931,7 @@ describe('兵部', () => {
     return s;
   };
 
-  it('UC-WEB-018 opens 徵召士兵 at one step and confirms back to 兵部', () => {
+  it('UC-WEB-018b opens 徵召士兵 at one step and confirms back to 兵部', () => {
     const s = conscriptScreen();
     expect(s.count).toBe(army);
     expect(stepCount(s, 1)).toMatchObject({ screen: 'conscript', count: 2 * army });
@@ -945,7 +945,7 @@ describe('兵部', () => {
     expect(backToCourt(s)).toMatchObject({ state: s.state });
   });
 
-  it('UC-WEB-019 解甲歸田 opens at one step and releases all soldiers', () => {
+  it('UC-WEB-019a UC-WEB-019b 解甲歸田 opens at one step and releases all soldiers', () => {
     const s = dischargeScreen();
     expect(s.count).toBe(army);
     expect(maxCount(s)).toMatchObject({ count: 20000 });
@@ -957,7 +957,7 @@ describe('兵部', () => {
     expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'war' });
   });
 
-  it('UC-WEB-018 stepCount past either end is unchanged, and other screens ignore the confirms', () => {
+  it('UC-WEB-018b stepCount past either end is unchanged, and other screens ignore the confirms', () => {
     const c = conscriptScreen();
     expect(stepCount(c, -1)).toBe(c);
     const top = maxCount(c);
@@ -978,7 +978,7 @@ describe('兵部', () => {
     return s;
   };
 
-  it('UC-WEB-020 操練軍隊 opens, confirms in place and refuses a second drill', () => {
+  it('UC-WEB-020a UC-WEB-020b 操練軍隊 opens, confirms in place and refuses a second drill', () => {
     const s = drillScreen();
     const before = s.state.nation.treasury;
     const done = confirmDrill(s);
@@ -992,7 +992,7 @@ describe('兵部', () => {
     expect(confirmDrill(w)).toBe(w);
   });
 
-  it('UC-WEB-004 the summary copies TurnEnd.training', () => {
+  it('UC-WEB-004j the summary copies TurnEnd.training', () => {
     const turnEnd = (start: Screen): Extract<Screen, { screen: 'summary' }> => {
       let t: Screen = goToMap(backToCourt(start));
       for (let i = 0; i < 2; i += 1) t = continueToMap(performAction(goToPalace(t, 'yangxin'), 'rest'));
@@ -1021,7 +1021,7 @@ describe('組建軍團', () => {
     return next;
   };
 
-  it('UC-WEB-021 opens with one step, three pool suggestions, no name and no general', () => {
+  it('UC-WEB-021b UC-WEB-021c UC-WEB-021d opens with one step, three pool suggestions, no name and no general', () => {
     const s = open();
     expect(s.count).toBe(10000);
     expect(s.draft).toBe('');
@@ -1030,7 +1030,7 @@ describe('組建軍團', () => {
     for (const n of s.suggestions) expect(pool).toContain(n);
   });
 
-  it('UC-WEB-021 stays closed while a 軍團 is stationed in 京師', () => {
+  it('UC-WEB-007m stays closed while a 軍團 is stationed in 京師', () => {
     const s = open();
     const done = confirmLegion(withGeneral(pickLegionName(s, s.suggestions[0]!) as typeof s), regions);
     if (done.screen !== 'play') throw new Error('unexpected');
@@ -1038,7 +1038,7 @@ describe('組建軍團', () => {
     expect(chooseCourtOption(again, 'form-legion', notables, names, regions, pool)).toBe(again);
   });
 
-  it('UC-WEB-021 chooseGeneral takes an idle official only', () => {
+  it('UC-WEB-021b chooseGeneral takes an idle official only', () => {
     const s = open();
     const idle = idleOfficials(s.state)[0]!;
     expect(chooseGeneral(s, idle.id)).toMatchObject({ general: idle.id });
@@ -1048,7 +1048,7 @@ describe('組建軍團', () => {
     expect(chooseGeneral(court(), idle.id)).toEqual(court());
   });
 
-  it('UC-WEB-021 the picker stops at maxLegionSoldiers', () => {
+  it('UC-WEB-021c the picker stops at maxLegionSoldiers', () => {
     const s = open();
     expect(maxLegionSoldiers(s.state)).toBe(20000);
     const top = maxCount(s);
@@ -1058,7 +1058,7 @@ describe('組建軍團', () => {
     expect(stepCount(s, 1)).toMatchObject({ screen: 'legion', count: 20000 });
   });
 
-  it('UC-WEB-021 pickLegionName and typeLegionName set the draft', () => {
+  it('UC-WEB-021d UC-WEB-021e pickLegionName and typeLegionName set the draft', () => {
     const s = open();
     const name = s.suggestions[1]!;
     const bad = { ...s, draft: 'x', error: 'invalid-name' as const };
@@ -1072,7 +1072,7 @@ describe('組建軍團', () => {
     expect(typeLegionName(court(), 'x')).toEqual(court());
   });
 
-  it('UC-WEB-021 confirmLegion needs a general, trims the name and forms the 軍團', () => {
+  it('UC-WEB-021f confirmLegion needs a general, trims the name and forms the 軍團', () => {
     const s = open();
     expect(confirmLegion({ ...s, draft: '征西' }, regions)).toEqual({ ...s, draft: '征西' });
     const ready = typeLegionName(withGeneral(s), ' 征西 ');
@@ -1083,7 +1083,7 @@ describe('組建軍團', () => {
     expect(confirmLegion(court(), regions)).toEqual(court());
   });
 
-  it('UC-WEB-021 a bad or taken name keeps the screen, choices and typed text', () => {
+  it('UC-WEB-021g a bad or taken name keeps the screen, choices and typed text', () => {
     const ready = withGeneral(open());
     const bad = confirmLegion(typeLegionName(ready, '征'), regions);
     expect(bad).toMatchObject({ screen: 'legion', error: 'invalid-name', draft: '征', count: 10000, general: ready.general });
@@ -1101,7 +1101,7 @@ describe('組建軍團', () => {
     });
   });
 
-  it('UC-WEB-021 backToCourt returns to 兵部', () => {
+  it('UC-WEB-021h backToCourt returns to 兵部', () => {
     const s = open();
     expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'war' });
   });
@@ -1125,12 +1125,12 @@ describe('調兵遣將', () => {
   };
   const picked = (): Screen => selectLegion(open(), 'legion-1');
 
-  it('UC-WEB-022 opens from 兵部 with nothing selected, even without a 軍團', () => {
+  it('UC-WEB-022a opens from 兵部 with nothing selected, even without a 軍團', () => {
     expect(open()).toEqual({ screen: 'deploy', state: formed() });
     expect(open(newState()).screen).toBe('deploy');
   });
 
-  it('UC-WEB-022 selectLegion selects a known 軍團, ignores others and clears on null', () => {
+  it('UC-WEB-022c UC-WEB-022d selectLegion selects a known 軍團, ignores others and clears on null', () => {
     const s = open();
     expect(selectLegion(s, 'legion-1')).toEqual({ ...s, legion: 'legion-1' });
     expect(selectLegion(s, 'legion-9')).toBe(s);
@@ -1138,7 +1138,7 @@ describe('調兵遣將', () => {
     expect(selectLegion(court(), 'legion-1')).toEqual(court());
   });
 
-  it('UC-WEB-022 moveSelectedLegion moves, keeps the selection and rejects a second or distant move', () => {
+  it('UC-WEB-022e moveSelectedLegion moves, keeps the selection and rejects a second or distant move', () => {
     const s = picked();
     const moved = moveSelectedLegion(s, regions, 'zhongyuan');
     if (moved.screen !== 'deploy') throw new Error('unexpected');
@@ -1151,7 +1151,7 @@ describe('調兵遣將', () => {
     expect(moveSelectedLegion(court(), regions, 'zhongyuan')).toEqual(court());
   });
 
-  it('UC-WEB-022 recallSelectedLegion starts the return away from 京師 and keeps the selection', () => {
+  it('UC-WEB-022i recallSelectedLegion starts the return away from 京師 and keeps the selection', () => {
     const moved = moveSelectedLegion(picked(), regions, 'zhongyuan');
     const back = recallSelectedLegion(moved, regions);
     if (back.screen !== 'deploy') throw new Error('unexpected');
@@ -1159,7 +1159,7 @@ describe('調兵遣將', () => {
     expect(back.state.army.legions[0]!.route).toEqual(['guanzhong']);
   });
 
-  it('UC-WEB-022 recallSelectedLegion in 京師 disbands and clears the selection', () => {
+  it('UC-WEB-022h recallSelectedLegion in 京師 disbands and clears the selection', () => {
     const back = recallSelectedLegion(picked(), regions);
     expect(back).toMatchObject({ screen: 'deploy' });
     if (back.screen !== 'deploy') throw new Error('unexpected');
@@ -1167,13 +1167,13 @@ describe('調兵遣將', () => {
     expect(back.state.army.legions).toEqual([]);
   });
 
-  it('UC-WEB-022 recall without a selection or on another screen changes nothing', () => {
+  it('UC-WEB-022g recall without a selection or on another screen changes nothing', () => {
     const bare = open();
     expect(recallSelectedLegion(bare, regions)).toBe(bare);
     expect(recallSelectedLegion(court(), regions)).toEqual(court());
   });
 
-  it('UC-WEB-022 backToCourt returns to 兵部', () => {
+  it('UC-WEB-022a backToCourt returns to 兵部', () => {
     const s = picked();
     if (s.screen !== 'deploy') throw new Error('unexpected');
     expect(backToCourt(s)).toEqual({ screen: 'play', state: s.state, department: 'war' });
