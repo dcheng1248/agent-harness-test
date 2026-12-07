@@ -1,10 +1,11 @@
-// Serves a built web app and photographs each screen in its packages/web/screenshots.json.
+// Serves a built web app and photographs each screen in its scenario file (features.screenshots in the config).
 // Usage: node take-screenshots.mjs --root <repo checkout> --out <folder>. Build the app first.
 // Writes PNGs and manifest.json. A checkout without a screen list gets an empty manifest.
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { loadConfig } from './lib/config.mjs';
 import { parseScenarios } from './lib/screenshots.mjs';
 
 const option = (name, fallback) => {
@@ -13,14 +14,15 @@ const option = (name, fallback) => {
 };
 const root = resolve(option('root', '.'));
 const out = resolve(option('out', '.agent-run/screenshots/after'));
-const dist = join(root, 'packages/web/dist');
-const listFile = join(root, 'packages/web/screenshots.json');
+const { dist: distPath, scenarios } = loadConfig().features.screenshots;
+const dist = join(root, distPath);
+const listFile = join(root, scenarios);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 
-// Fixed randomness and time, so an unchanged screen renders identically on main and on the PR.
+// Fixed randomness and time, so an unchanged screen renders identically on the target branch and on the PR.
 const FIXED_RANDOMNESS = () => {
   let state = 0x2545f491;
   const next = () => {

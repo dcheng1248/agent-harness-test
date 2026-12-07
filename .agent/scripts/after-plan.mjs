@@ -1,9 +1,10 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { askForReview, runUrl } from './lib/actions.mjs';
-import { addLabels, api, comment, getState, git, labelNames, pushBranch, removeLabel, reviewersFromEnv, setStage, updateState } from './lib/github.mjs';
+import { addLabels, api, comment, getState, git, labelNames, pushBranch, removeLabel, ownersFromEnv, setStage, updateState } from './lib/github.mjs';
 import { auditFeedback } from './lib/audit.mjs';
 import { summarizeExecution } from './lib/metrics.mjs';
-import { classifyRisk, loadLists, maxRisk } from './lib/rules.mjs';
+import { loadConfig } from './lib/config.mjs';
+import { classifyRisk, maxRisk, riskOptions } from './lib/rules.mjs';
 
 const { ISSUE: issue, PR: existingPr, PLAN_OUTPUT: planJson, AUDIT_OUTPUT: auditJson, EXECUTION_FILE } = process.env;
 const parse = (text) => {
@@ -25,7 +26,7 @@ function needsHuman(message) {
 }
 
 function askQuestions() {
-  const mentions = reviewersFromEnv().map((name) => `@${name}`).join(' ');
+  const mentions = ownersFromEnv().map((name) => `@${name}`).join(' ');
   const questions = plan.questions.map((question, index) => `${index + 1}. ${question}`).join('\n');
   comment(issue, `<!-- agent-questions -->\n${mentions} The planner needs answers before it can continue.\n\n${questions}\n\nReply with a comment starting \`/answer\`.`);
   addLabels(issue, ['needs-clarification']);
@@ -43,10 +44,10 @@ function publish() {
   const body = `${brief}\n\nCloses #${issue}\n`;
   const pr = existingPr
     ? api(`pulls/${existingPr}`, { method: 'PATCH', body: { body } })
-    : api('pulls', { method: 'POST', body: { title: plan.pr_title, head: branch, base: 'main', body, draft: true } });
+    : api('pulls', { method: 'POST', body: { title: plan.pr_title, head: branch, base: process.env.CONFIG_TARGET_BRANCH, body, draft: true } });
 
-  const files = git(['diff', '--name-only', 'origin/main...HEAD']).split('\n').filter(Boolean);
-  const floor = classifyRisk(files, { corePaths: loadLists('core-paths.yml').core_paths, rules: loadLists('risk-rules.yml') });
+  const files = git(['diff', '--name-only', `origin/${process.env.CONFIG_TARGET_BRANCH}...HEAD`]).split('\n').filter(Boolean);
+  const floor = classifyRisk(files, riskOptions(loadConfig()));
   const risk = maxRisk(plan.risk, floor.level);
   const labels = labelNames(pr);
   for (const label of labels.filter((name) => name.startsWith('risk:') && name !== `risk:${risk}`)) removeLabel(pr.number, label);

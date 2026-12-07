@@ -1,8 +1,8 @@
-import { addLabels, api, bumpState, comment, gh, removeLabel, requestReview, reviewersFromEnv, runWorkflow, setStage } from './github.mjs';
+import { addLabels, api, bumpState, comment, gh, removeLabel, requestReview, ownersFromEnv, runWorkflow, setStage } from './github.mjs';
 
 export function askForReview(pr) {
   try {
-    requestReview(pr, reviewersFromEnv());
+    requestReview(pr, ownersFromEnv());
   } catch {
     console.log('Could not request review. It may already be requested.');
   }
@@ -52,16 +52,21 @@ export function applyActions(actions, { issue, pr, labels }) {
         askForReview(pr);
         break;
       case 'runPlan':
-        runWorkflow('plan.yml', { issue: String(issue), mode: action.mode, pr: pr ? String(pr) : '' });
+        runWorkflow('agent-plan.yml', { issue: String(issue), mode: action.mode, pr: pr ? String(pr) : '' });
         break;
       case 'runImplement':
-        runWorkflow('implement.yml', { issue: String(issue), pr: String(pr), mode: action.mode });
+        runWorkflow('agent-implement.yml', { issue: String(issue), pr: String(pr), mode: action.mode });
         break;
       case 'runReview':
-        runWorkflow('review.yml', { issue: String(issue), pr: String(pr) });
+        runWorkflow('agent-review.yml', { issue: String(issue), pr: String(pr) });
         break;
       case 'enableAutoMerge':
-        gh(['pr', 'merge', String(pr), '--repo', process.env.GITHUB_REPOSITORY, '--auto', '--merge', '--match-head-commit', action.sha]);
+        if (process.env.CONFIG_MERGE_MODE === 'manual') {
+          comment(pr, 'Approved. Merging is manual in `.agent/config.yml`, so merge this PR when you are ready.');
+        } else {
+          const method = process.env.CONFIG_MERGE_METHOD || 'squash';
+          gh(['pr', 'merge', String(pr), '--repo', process.env.GITHUB_REPOSITORY, '--auto', `--${method}`, '--match-head-commit', action.sha]);
+        }
         break;
       default:
         throw new Error(`Unknown action: ${action.type}`);

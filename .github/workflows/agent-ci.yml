@@ -1,0 +1,69 @@
+name: Agent CI
+on:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  agent-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/agent-setup
+      - if: env.CONFIG_SETUP != ''
+        run: bash -euo pipefail -c "$CONFIG_SETUP"
+      - run: bash -euo pipefail -c "$CONFIG_VERIFY"
+      - run: node .agent/scripts/check-config.mjs
+      - run: node .agent/scripts/check-ids.mjs
+      - run: node .agent/scripts/codeowners.mjs check
+
+  # The guards run the scripts from the base branch, so a PR cannot change its own checks.
+  agent-guard-harness:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+      # The PR that installs the harness has no harness on its base yet, and no agent branch can exist before it.
+      - id: base
+        run: |
+          if [ -f .github/actions/agent-setup/action.yml ]; then echo "harness=true" >> "$GITHUB_OUTPUT"
+          else echo "No harness on ${{ github.base_ref }} yet, so there is nothing to guard."; fi
+      - if: steps.base.outputs.harness == 'true'
+        uses: ./.github/actions/agent-setup
+      - if: steps.base.outputs.harness == 'true'
+        run: node .agent/scripts/harness-guard.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.head_ref }}
+
+  agent-guard-core-paths:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+      # The PR that installs the harness has no harness on its base yet, and no agent branch can exist before it.
+      - id: base
+        run: |
+          if [ -f .github/actions/agent-setup/action.yml ]; then echo "harness=true" >> "$GITHUB_OUTPUT"
+          else echo "No harness on ${{ github.base_ref }} yet, so there is nothing to guard."; fi
+      - if: steps.base.outputs.harness == 'true'
+        uses: ./.github/actions/agent-setup
+      - if: steps.base.outputs.harness == 'true'
+        run: node .agent/scripts/check-core-paths.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
