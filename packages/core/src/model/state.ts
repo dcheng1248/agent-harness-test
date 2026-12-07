@@ -105,11 +105,9 @@ export function createInitialState(
   for (let i = 0; i < BALANCE.officials.startingIdle; i += 1) addOfficial(null);
 
   const consorts: Consort[] = [];
-  const empress = drawFamousConsort(rngState, famousConsorts, consorts, EMPRESS_RANK);
-  if (empress) {
-    consorts.push(empress.consort);
-    rngState = empress.rngState;
-  }
+  // Own stream derived from the seed, so rngState and every later roll are unchanged.
+  const empress = drawFamousConsort((seed ^ 0x7f4a7c15) >>> 0, famousConsorts, consorts, EMPRESS_RANK);
+  if (empress) consorts.push(empress.consort);
 
   return {
     schemaVersion: SCHEMA_VERSION,

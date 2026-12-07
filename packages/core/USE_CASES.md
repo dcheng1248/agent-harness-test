@@ -189,7 +189,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 ## UC-CORE-028 後宮
 - **UC-CORE-028a Consorts:** The state holds every consort, in the order they joined. Each has an ID, a name, an age, a 位分 and a 寵愛.
 - **UC-CORE-028b 位分:** 位分 are ranked in `CONSORT_RANK_IDS`, highest first. There is at most one 皇后.
-- **UC-CORE-028c Starting 皇后:** A new game draws one 皇后 from content's 名妃 list with the seed, after the officials, so a seed still gives the same stats and officials. With an empty list there is no consort.
+- **UC-CORE-028c Starting 皇后:** A new game draws one 皇后 from content's 名妃 list with a stream derived from the seed, and `rngState` is unchanged, so a seed still gives the same stats and officials and every later outcome is unchanged. With an empty list there is no consort.
 - **UC-CORE-028d No repeats:** A 名妃 already in the 後宮 is never drawn again.
 - **UC-CORE-028e 寵愛:** 寵愛 stays within its `STAT_REGISTRY` bounds. It starts at `BALANCE.consorts.startingFavor` and doesn't change yet.
 - **UC-CORE-028f Age:** A consort's age in 元年 is `BALANCE.ascensionAge` plus or minus up to `BALANCE.consorts.ageSpread`, drawn with the seed. It goes up with the reign year, like the emperor's, and has no effect yet: no illness and no death.

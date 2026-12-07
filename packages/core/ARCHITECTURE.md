@@ -261,7 +261,7 @@ interface ConsortData { id: string; name: string } // a 名妃
 interface Consort { id: string; name: string; baseAge: number; rank: ConsortRankId; favor: number }
 ```
 
-`createInitialState` draws the 皇后 after the officials, with the drawing helper in `src/rules/consorts.ts`. The helper takes the 名妃 list and the consorts already in the 後宮, and leaves those out, so 選妃 (UC-CORE-008) can reuse it. Adding a 名妃 means adding one data entry; no `core` code changes.
+`createInitialState` draws the 皇后 from a stream derived from the seed (`seed ^ constant`), leaving `rngState` untouched like the buildings, with the drawing helper in `src/rules/consorts.ts`. The helper takes the 名妃 list and the consorts already in the 後宮, and leaves those out, so 選妃 (UC-CORE-008) can reuse it. Adding a 名妃 means adding one data entry; no `core` code changes.
 
 ## Posts
 Posts are derived, not stored: `listPosts(state)` builds them from the post registries and the player's regions. A `PostId` is one of:

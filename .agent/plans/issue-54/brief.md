@@ -30,7 +30,7 @@ The game gets a 後宮. `GameState` (the whole saved game in `core`) gains a lis
 **Added**
 - `UC-CORE-028a` Consorts: the state holds every consort in joining order, each with an ID, name, age, 位分 and 寵愛.
 - `UC-CORE-028b` 位分: eight 位分 ranked highest first, from 皇后 down to 秀女, with at most one 皇后.
-- `UC-CORE-028c` Starting 皇后: a new game draws one 皇后 from the 名妃 list with the seed, after the officials, so a seed's stats and officials don't change.
+- `UC-CORE-028c` Starting 皇后: a new game draws one 皇后 from the 名妃 list with a stream derived from the seed; `rngState` is unchanged, so a seed's stats, officials and every later outcome don't change.
 - `UC-CORE-028d` No repeats: a 名妃 already in the 後宮 is never drawn again.
 - `UC-CORE-028e` 寵愛: kept within 0–100 bounds, starts at a fixed balance value, doesn't change yet.
 - `UC-CORE-028f` Age: drawn near the emperor's starting age, rises with the reign year, no effect.
@@ -93,7 +93,7 @@ Design choices:
 - A consort stores her age in 元年 and the current age is derived from the turn, like the emperor's, so nothing ticks at turn end.
 - A 名妃's consort ID is the 名妃 ID, so "already drawn" is a search of `consorts`, like `Official.notable`.
 - 寵愛 is a `STAT_REGISTRY` entry with a new owner `consort`, because the registry is where every stat's bounds live.
-- The 皇后 is drawn after all officials so that every existing seed still gives the same emperor stats and officials.
+- The 皇后 is drawn from a stream derived from the seed (like the 年號 suggestions) and `rngState` is left alone, so every existing seed still gives the same emperor stats, officials and later rolls, and no other screenshot scenario changes.
 - The draw takes two random numbers, the 名妃 then the age, with each whole age in the spread equally likely.
 - One drawing helper returns nothing when every 名妃 is taken, so 選妃 can reuse it.
 - The 名妃 list is an optional last parameter of `createInitialState`, so a game started without it, as many tests do, has no consort instead of failing.

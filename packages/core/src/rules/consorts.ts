@@ -1,16 +1,17 @@
 import { nextRandom } from "../rng";
 import { BALANCE } from "../model/balance";
-import { CONSORT_RANK_IDS } from "../model/consorts";
+import { CONSORT_RANK_IDS, EMPRESS_RANK } from "../model/consorts";
 import type { Consort, ConsortData, ConsortRankId } from "../model/consorts";
 import type { GameState } from "../model/state";
 
-/** Draws a 名妃 not yet in the 後宮, with her starting age; null when none is left. */
+/** Draws a 名妃 not yet in the 後宮, with her starting age; null when none is left, or for a second 皇后. */
 export function drawFamousConsort(
   rngState: number,
   famous: readonly ConsortData[],
   consorts: readonly Consort[],
   rank: ConsortRankId,
 ): { consort: Consort; rngState: number } | null {
+  if (rank === EMPRESS_RANK && consorts.some((c) => c.rank === EMPRESS_RANK)) return null;
   const available = famous.filter((f) => !consorts.some((c) => c.id === f.id));
   if (available.length === 0) return null;
   const pick = nextRandom(rngState);

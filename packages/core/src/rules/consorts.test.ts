@@ -38,6 +38,11 @@ describe("consorts", () => {
     }
   });
 
+  it("UC-CORE-028b a second 皇后 is never drawn", () => {
+    expect(drawFamousConsort(1, FAMOUS, [consort("f1", EMPRESS_RANK)], EMPRESS_RANK)).toBeNull();
+    expect(drawFamousConsort(1, FAMOUS, [consort("f1", "fei")], EMPRESS_RANK)).not.toBeNull();
+  });
+
   it("UC-CORE-028d a 名妃 already in the 後宮 is never drawn again", () => {
     const taken = [consort("f1", "fei"), consort("f2", "fei")];
     for (let r = 1; r <= 20; r += 1) {
