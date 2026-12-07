@@ -87,7 +87,8 @@ button#start:hover {
 #tax-screen,
 #levy-screen,
 #sacrifice-screen,
-#budget-screen {
+#budget-screen,
+#harem {
   max-width: 32rem;
   margin: 0 auto;
   padding: 1rem;
@@ -172,7 +173,9 @@ button#start:hover {
 #confirm-drill,
 #confirm-levy,
 #confirm-sacrifice,
-#exam-picked {
+#exam-picked,
+#close-harem,
+#consort-list button {
   min-width: 44px;
   min-height: 44px;
   margin-top: 0.5rem;
@@ -209,7 +212,9 @@ button#start:hover {
 #confirm-drill:hover,
 #confirm-release:hover,
 #confirm-levy:hover,
-#confirm-sacrifice:hover {
+#confirm-sacrifice:hover,
+#close-harem:hover,
+#consort-list button:hover:not(:disabled) {
   background: #922424;
 }
 
@@ -696,7 +701,7 @@ button.legion-badge:hover { background: #922424; }
   gap: 0.75rem;
 }
 
-#exam-picked {
+#exam-picked,
   display: inline-block;
   cursor: default;
 }
@@ -745,7 +750,8 @@ button.legion-badge:hover { background: #922424; }
 
 #count-picker button:disabled,
 #building-list button[data-assign]:disabled,
-#confirm-drill:disabled {
+#confirm-drill:disabled,
+#consort-list button:disabled {
   opacity: 0.4;
   cursor: default;
 }

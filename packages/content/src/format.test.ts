@@ -75,7 +75,7 @@ describe('format', () => {
     expect(formatPostName({ id: 'guanzhong-governor', group: 'region', region: 'guanzhong', office: 'governor' })).toBe('關中知州');
     expect(formatPostName({ id: 'guanzhong-commander', group: 'region', region: 'guanzhong', office: 'commander' })).toBe('關中總兵');
   });
-  it('UC-CONTENT-006 formats a consort title with rank and name', () => {
+  it('formats a consort title with rank and name', () => {
     expect(formatConsortTitle('huanghou', '衛子夫')).toBe('皇后 衛子夫');
   });
 });

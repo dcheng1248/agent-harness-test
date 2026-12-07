@@ -144,7 +144,7 @@ describe('content', () => {
     expect(uiText.sacrificeHint).toContain('天災');
     expect(uiText.sacrificeHint).not.toMatch(/[0-9０-９一二三四五六七八九十百千萬]/);
   });
-  it('UC-CONTENT-006 has 後宮 text', () => {
+  it('has 後宮 text', () => {
     for (const id of CONSORT_RANK_IDS) expect(gameText.consortRanks[id].name).toMatch(/^\p{Script=Han}+$/u);
     expect(gameText.statLabels.favor).toBe('寵愛');
     expect(uiText.haremButton).toBe('後宮');

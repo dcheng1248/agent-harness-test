@@ -52,7 +52,7 @@
   },
   {
     "name": "harem",
-    "description": "後宮畫面：頂端橫幅、標題、停用的皇后按鈕與返回按鈕",
+    "description": "後宮畫面：頂端狀態列、標題、停用的皇后按鈕與返回按鈕",
     "steps": [
       {
         "click": "#start"
