@@ -215,13 +215,12 @@ button#start:hover {
 #deploy-map {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 6.5rem));
-  grid-auto-rows: 6.5rem;
+  grid-auto-rows: minmax(6.5rem, auto);
   gap: 2px;
   justify-content: center;
   margin: 1rem 0;
 }
 .map-cell {
-  overflow: hidden;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -243,12 +242,12 @@ button#start:hover {
 .legion-marker {
   display: block;
   box-sizing: border-box;
-  max-width: calc(100% - 4px);
+  max-width: none;
   margin: 0;
   padding: 0 0.25em;
   white-space: nowrap;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: clamp(0.5rem, 2.2vw, 0.75rem);
   line-height: 1.25;
   color: #f0d78c;
   background: rgba(20, 14, 6, 0.78);
@@ -265,7 +264,7 @@ button.legion-marker { cursor: pointer; }
   margin: 0.1rem 0 0;
   padding: 0 0.3em;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: clamp(0.5rem, 2.2vw, 0.75rem);
   color: #2a1c05;
   background: #f0d78c;
   border: 1px solid #c9a227;
@@ -274,8 +273,8 @@ button.legion-marker { cursor: pointer; }
 }
 .cell-name { flex: none; }
 .cell-sub { flex: none; min-height: 1.25em; }
-.cell-legions { flex: none; min-height: 1.5em; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
-.capital-mark { font-size: 0.75rem; line-height: 1.25; color: #f0d78c; }
+.cell-legions { flex: none; min-height: 1.5em; display: flex; flex-direction: column; align-items: center; }
+.capital-mark { font-size: clamp(0.5rem, 2.2vw, 0.75rem); line-height: 1.25; color: #f0d78c; }
 #confirm-legion,
 #recall-legion { margin-right: 0.75rem; }
 #map-legend ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0; list-style: none; }
