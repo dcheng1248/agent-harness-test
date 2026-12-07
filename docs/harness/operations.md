@@ -18,7 +18,7 @@ flowchart TD
   H --> I[You give final approval]
   I -->|request changes| G
   I -->|/replan| D
-  I -->|approve| J[Auto-merge]
+  I -->|approve| J[Merge]
   J --> C
 ```
 
@@ -41,14 +41,31 @@ When the audit rejects a plan, the planner automatically gets one retry with the
 
 ## Settings
 - `MAX_ACTIVE_ISSUES`: how many issues run at once. Keep it at 1; the rest of the pipeline is designed for one at a time.
-- `AGENT_REVIEWERS`: accounts whose issues, labels, reviews and answers count.
-- `CLAUDE_AUTH`: see `auth.md`.
+- How agents sign in: `agent.login` in the config. See `auth.md`.
+
+## Branches and merging
+Set in `.agent/config.yml`:
+- **`target_branch`**: where agent PRs merge. It can differ from the default branch, for example `agent-main` while you keep `main` for yourself. See `architecture.md` for keeping the harness on both.
+- **`merge.mode`**: `auto` turns on auto-merge when you approve the final code. `manual` only comments that the PR is ready, and you merge it.
+- **`merge.method`**: `squash`, `merge` or `rebase`.
+
+`setup-repo.mjs` creates the target branch from the default branch if it is missing and protects it. With `--protect-default` it also protects the default branch: PRs only, with an approval.
+
+## Owners and reviewers
+All in `.agent/config.yml`:
+- **`owners`**: the default owners. They own the pipeline's own files and every core path outside a module, and are asked to review each agent PR.
+- **A module's `owners`**: approve changes to core paths inside that module. Empty means the default owners.
+- **`reviewers`**: extra people the pipeline listens to.
+
+The pipeline obeys issues, labels, reviews, `/answer` and `/resume` only from owners and reviewers. Anyone on that list can approve a plan. Owners are enforced at merge, through `.github/CODEOWNERS` and branch protection's "require review from code owners".
+
+`.agent/scripts/codeowners.mjs` writes a marked block at the end of `.github/CODEOWNERS` from the config. Lines above the block are yours and stay as they are. The last matching line wins in CODEOWNERS, so the block's owners apply to the paths it lists. After changing owners, modules or core paths, run `node .agent/scripts/codeowners.mjs print` to review the result and any owners it replaces, then `write`. CI fails while the block is out of date.
 
 ## Blocked issues
 Add GitHub's "blocked by" link. An issue starts only when all its blockers are closed as completed. A blocker closed as not planned or duplicate keeps it waiting until you remove the link.
 
 ## Screenshots
-When an agent PR changes `packages/web` or `packages/content`, agent review photographs every screen listed in `packages/web/screenshots.json`, on the PR and on `main`, and compares them pixel by pixel. One PR comment shows only what you need to see: changed screens before and after, new screens, and failed captures. Unchanged screens are listed by name. The comment is updated each round, and the agent reviewer checks the same screens.
+Screenshots are optional: turn them on under `features.screenshots` in `.agent/config.yml`. When they are on and an agent PR changes a path in `ui_paths`, agent review builds the app with `commands.build`, serves the `dist` folder, and photographs every screen listed in the `scenarios` file, on the PR and on the target branch, and compares them pixel by pixel. One PR comment shows only what you need to see: changed screens before and after, new screens, and failed captures. Unchanged screens are listed by name. The comment is updated each round, and the agent reviewer checks the same screens.
 
 Randomness and time are fixed while photographing, so an unchanged screen looks identical on both sides. The images are stored on the public `agent-screenshots` branch.
 

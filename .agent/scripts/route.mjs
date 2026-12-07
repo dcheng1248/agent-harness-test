@@ -4,7 +4,7 @@ import { issueFromBranch, parseReviewers, routeEvent } from './lib/decide.mjs';
 import { api, apiList, getState, labelNames, prForBranch } from './lib/github.mjs';
 
 const payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-const reviewers = parseReviewers(process.env.AGENT_REVIEWERS);
+const reviewers = parseReviewers(process.env.CONFIG_REVIEWERS);
 
 const describePr = (raw) => ({
   isAgent: issueFromBranch(raw.head.ref) !== null,
@@ -20,7 +20,7 @@ const failedJobsOf = (runId) =>
 
 /** The latest CI run on a commit, as { status, conclusion, failedJobs }, or null if there is none. */
 function latestCi(sha) {
-  const ci = api(`actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=1`).workflow_runs?.[0];
+  const ci = api(`actions/workflows/agent-ci.yml/runs?head_sha=${sha}&per_page=1`).workflow_runs?.[0];
   if (!ci) return null;
   return { status: ci.status, conclusion: ci.conclusion, failedJobs: ci.status === 'completed' ? failedJobsOf(ci.id) : [] };
 }

@@ -1,12 +1,18 @@
-# Core paths: keep in step with .agent/core-paths.yml.
-/docs/architecture.md @dcheng1248
-/packages/*/ARCHITECTURE.md @dcheng1248
-/packages/core/src/model/ @dcheng1248
-/packages/core/src/index.ts @dcheng1248
-/packages/content/src/schema.ts @dcheng1248
-
-# Harness
+# BEGIN specwright: generated from .agent/config.yml by .agent/scripts/codeowners.mjs. Do not edit.
+# The pipeline: only the default owners may approve changes to it.
 /.github/ @dcheng1248
 /.claude/ @dcheng1248
 /.agent/ @dcheng1248
 /CLAUDE.md @dcheng1248
+/AGENTS.md @dcheng1248
+# Plans are written by agents on every PR, so they need no owner.
+/.agent/plans/
+# Core paths: owned by their module's owners, or the default owners outside any module.
+/docs/architecture.md @dcheng1248
+/packages/core/ARCHITECTURE.md @dcheng1248
+/packages/content/ARCHITECTURE.md @dcheng1248
+/packages/web/ARCHITECTURE.md @dcheng1248
+/packages/core/src/model/** @dcheng1248
+/packages/core/src/index.ts @dcheng1248
+/packages/content/src/schema.ts @dcheng1248
+# END specwright

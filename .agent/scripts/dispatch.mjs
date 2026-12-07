@@ -54,13 +54,13 @@ if (!Number.isInteger(maxActive) || maxActive < 1) throw new Error('MAX_ACTIVE_I
 const decision = decideDispatch({
   issues: loadIssues(),
   maxActive,
-  reviewers: parseReviewers(process.env.AGENT_REVIEWERS),
+  reviewers: parseReviewers(process.env.CONFIG_REVIEWERS),
 });
 
 for (const number of decision.start) {
   addLabels(number, ['agent:in-progress']);
   removeLabel(number, 'ready-for-agent');
-  runWorkflow('plan.yml', { issue: String(number), mode: 'new', pr: '' });
+  runWorkflow('agent-plan.yml', { issue: String(number), mode: 'new', pr: '' });
 }
 
 const summary = [

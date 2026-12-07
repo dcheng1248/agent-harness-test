@@ -1,0 +1,103 @@
+name: Agent review
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        required: true
+        type: string
+      pr:
+        required: true
+        type: string
+concurrency:
+  group: agent-issue-${{ inputs.issue }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+env:
+  ISSUE: ${{ inputs.issue }}
+  PR: ${{ inputs.pr }}
+  MODE: agent-review
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: prepare
+        uses: ./.github/actions/agent-prepare-branch
+        with:
+          token: ${{ steps.app.outputs.token }}
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          issue: ${{ inputs.issue }}
+          install: 'true'
+      - run: node "$HARNESS/scripts/gather-context.mjs"
+      - id: ui
+        run: node "$HARNESS/scripts/post-screenshots.mjs" check
+      - if: steps.ui.outputs.changed == 'true'
+        name: Screenshot the PR
+        continue-on-error: true
+        run: |
+          (cd "$HARNESS" && npx playwright install --with-deps chromium)
+          if [ -n "$CONFIG_SCREENSHOTS_SETUP" ]; then bash -euo pipefail -c "$CONFIG_SCREENSHOTS_SETUP"; fi
+          bash -euo pipefail -c "$CONFIG_BUILD"
+          node "$HARNESS/scripts/take-screenshots.mjs" --root . --out .agent-run/screenshots/after
+      - if: steps.ui.outputs.changed == 'true'
+        name: Screenshot the target branch
+        continue-on-error: true
+        run: |
+          git worktree add "$RUNNER_TEMP/target" "origin/$CONFIG_TARGET_BRANCH"
+          (cd "$RUNNER_TEMP/target" && if [ -n "$CONFIG_SETUP" ]; then bash -euo pipefail -c "$CONFIG_SETUP"; fi && bash -euo pipefail -c "$CONFIG_BUILD")
+          node "$HARNESS/scripts/take-screenshots.mjs" --root "$RUNNER_TEMP/target" --out .agent-run/screenshots/before
+      - if: steps.ui.outputs.changed == 'true'
+        name: Compare screenshots
+        continue-on-error: true
+        run: node "$HARNESS/scripts/compare-screenshots.mjs"
+      - if: steps.ui.outputs.changed == 'true'
+        name: Post screenshots
+        run: node "$HARNESS/scripts/post-screenshots.mjs"
+        env:
+          REVIEWED_SHA: ${{ steps.prepare.outputs.head-sha }}
+      - id: agent
+        uses: ./.github/actions/agent-run
+        with:
+          prompt: >-
+            Review issue ${{ inputs.issue }} on this branch against origin/${{ env.CONFIG_TARGET_BRANCH }}. Use the harness-review-code skill and the
+            harness-review-against-docs skill, then return one combined verdict. The issue is in .agent-run/context.md.
+            If .agent-run/screenshots/result.json exists, it lists which screens changed, are new or failed compared with ${{ env.CONFIG_TARGET_BRANCH }}.
+            Their images are in .agent-run/screenshots/after/, with ${{ env.CONFIG_TARGET_BRANCH }}'s versions in .agent-run/screenshots/before/.
+          schema: .agent/schemas/review.json
+          tools: Read,Glob,Grep,Skill,Task,Agent,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(ls:*)
+          model: ${{ env.CONFIG_MODEL_REVIEWER }}
+          token: ${{ steps.app.outputs.token }}
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      - if: always() && steps.agent.outcome != 'skipped'
+        run: node "$HARNESS/scripts/record-run.mjs"
+        env:
+          STAGE_NAME: review
+          RESULT: ${{ steps.agent.outcome }}
+          EXECUTION_FILE: ${{ steps.agent.outputs.execution-file }}
+      - run: node "$HARNESS/scripts/after-review.mjs"
+        env:
+          REVIEWED_SHA: ${{ steps.prepare.outputs.head-sha }}
+          VERDICT: ${{ steps.agent.outputs.structured-output }}
+          EXECUTION_FILE: ${{ steps.agent.outputs.execution-file }}
+      - if: failure()
+        run: |
+          if [ -z "${HARNESS:-}" ]; then HARNESS=.agent; export GH_TOKEN="$APP_TOKEN"; fi
+          node "$HARNESS/scripts/report-failure.mjs"
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          STAGE_NAME: agent review
+          REVIEWED_SHA: ${{ steps.prepare.outputs.head-sha }}

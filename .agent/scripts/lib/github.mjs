@@ -44,8 +44,11 @@ export function setStage(number, stage, currentLabels) {
 
 export const comment = (number, body) => api(`issues/${number}/comments`, { method: 'POST', body: { body } });
 
+/** The repo's default branch, where the workflows and the harness live. */
+export const defaultBranch = () => process.env.DEFAULT_BRANCH || api(`/repos/${repo()}`).default_branch;
+
 export const runWorkflow = (file, inputs) =>
-  api(`actions/workflows/${file}/dispatches`, { method: 'POST', body: { ref: 'main', inputs } });
+  api(`actions/workflows/${file}/dispatches`, { method: 'POST', body: { ref: defaultBranch(), inputs } });
 
 export const prFiles = (number) => apiList(`pulls/${number}/files`).map((file) => file.filename);
 
@@ -94,5 +97,6 @@ export function pushBranch(branch, commit = 'HEAD') {
   }
 }
 
-export const reviewersFromEnv = () =>
-  (process.env.AGENT_REVIEWERS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+/** The default owners from the config: asked to review agent PRs. */
+export const ownersFromEnv = () =>
+  (process.env.CONFIG_OWNERS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
