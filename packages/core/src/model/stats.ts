@@ -12,19 +12,27 @@ export const OFFICIAL_STAT_IDS = [
   "ambition",
   "loyalty",
 ] as const;
+export const CONSORT_STAT_IDS = ["favor"] as const;
 export const STAT_IDS = [
   ...EMPEROR_STAT_IDS,
   ...NATION_STAT_IDS,
   ...REGION_STAT_IDS,
   ...OFFICIAL_STAT_IDS,
+  ...CONSORT_STAT_IDS,
 ] as const;
 
 export type EmperorStatId = (typeof EMPEROR_STAT_IDS)[number];
 export type NationStatId = (typeof NATION_STAT_IDS)[number];
 export type RegionStatId = (typeof REGION_STAT_IDS)[number];
 export type OfficialStatId = (typeof OFFICIAL_STAT_IDS)[number];
-export type StatId = EmperorStatId | NationStatId | RegionStatId | OfficialStatId;
-export type StatOwner = "emperor" | "nation" | "region" | "official";
+export type ConsortStatId = (typeof CONSORT_STAT_IDS)[number];
+export type StatId =
+  | EmperorStatId
+  | NationStatId
+  | RegionStatId
+  | OfficialStatId
+  | ConsortStatId;
+export type StatOwner = "emperor" | "nation" | "region" | "official" | "consort";
 
 export interface StatDefinition {
   id: StatId;
@@ -46,6 +54,7 @@ export const STAT_REGISTRY: readonly StatDefinition[] = [
   { id: "military", min: 0, max: 100, owner: "official" },
   { id: "ambition", min: 0, max: 100, owner: "official" },
   { id: "loyalty", min: 0, max: 100, owner: "official" },
+  { id: "favor", min: 0, max: 100, owner: "consort" },
 ];
 
 export type StatValues = Record<EmperorStatId, number>;

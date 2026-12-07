@@ -9,6 +9,7 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 | UC-CONTENT-003 | 名臣名錄 | implemented |
 | UC-CONTENT-004 | 營建工程名錄 | implemented |
 | UC-CONTENT-005 | 諸國名錄 | implemented |
+| UC-CONTENT-006 | 名妃名錄 | implemented |
 
 ## UC-CONTENT-001 Regions
 - **UC-CONTENT-001a Home regions:** The nine regions of 九州 come first, owned by the player. 關中 is the only capital.
@@ -38,6 +39,10 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 - **UC-CONTENT-005b Distinct:** Each nation has a unique ID, a Chinese name and its own map colour.
 - **UC-CONTENT-005c Owners:** Every region's owner is a listed nation, and every nation owns at least one region.
 
+## UC-CONTENT-006 名妃
+- **UC-CONTENT-006a List:** `famousConsorts` lists about thirty famous historical consorts in historical order, each with a unique kebab-case ID and a unique name of two to four Han characters, built like the 名臣 list.
+- **UC-CONTENT-006b Names:** A name is the person's recorded personal name, or a fitting made-up one where history records none. It never contains a title such as 皇后 or 妃.
+
 ## Text rules
 - Every `core` registry entry has text, enforced by the types.
 - Every tax level in `TAX_LEVEL_IDS` has a name: 極輕, 輕, 平, 重, 極重.
@@ -45,6 +50,7 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 - `eraNamePool` entries are original, and each passes `isValidEraName`.
 - `legionNamePool` holds 軍團 names in a martial style, without the 軍 suffix. Entries are unique, each passes `isValidLegionName`, and there are far more than the suggestions a screen shows.
 - Every court option in `COURT_OPTION_IDS` has a name, including 兵部's 組建軍團 and 調兵遣將.
+- Every 位分 in `CONSORT_RANK_IDS` has a name, and 寵愛 has a stat label.
 
 ## Formatting
 Format functions in `src/format.ts` turn numbers and changes into player-facing text:
@@ -57,6 +63,7 @@ Format functions in `src/format.ts` turn numbers and changes into player-facing 
 - `formatEconomy(report)` gives the tax income and the upkeep. The tax part appears only when `taxIncome` is above 0. It leaves out the 工匠 and soldier wages, which have their own line.
 - `formatWages(artisanWages, soldierWages, legionWages = 0)` gives the wages line: the 工匠 wages part (its label and the amount in taels, shown as a loss), then the soldier wages part (its own label, the same way), then the 軍團 wages part (its own label, the same way), joined like the other lists. Each part appears only when it is above 0.
 - `formatLegionName(name)` gives a 軍團's display name: its name followed by 軍.
+- `formatConsortTitle(rank, name)` gives a consort's title: the 位分's name, a space and the consort's name, such as 「皇后 衛子夫」.
 - `formatTrainingChange(amount)` gives the training line of the turn summary: the training label and the change with its sign, such as 「訓練 +2」. 0 is written with `+`.
 - `formatArtisans(n)` is `formatAmount(n)` followed by the unit for persons.
 - `formatReign(years)`, such as 「在位十二年」. `formatLifespan(age)`, such as 「享年五十八歲」.

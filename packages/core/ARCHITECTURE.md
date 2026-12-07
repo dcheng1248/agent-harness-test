@@ -26,7 +26,19 @@ classDiagram
     Revenue revenue
     Rites rites
     Army army
+    Consort[] consorts
     boolean dead
+  }
+  class Consort {
+    string id
+    string name
+    number baseAge
+    ConsortRankId rank
+    number favor
+  }
+  class ConsortData {
+    string id
+    string name
   }
   class Army {
     number soldiers
@@ -138,9 +150,11 @@ classDiagram
   Army "1" *-- "many" Legion
   Legion ..> Official : general is an official ID
   Legion ..> RegionState : region and route are region IDs
+  GameState "1" *-- "many" Consort
+  ConsortData ..> Consort : createInitialState draws the 皇后
 ```
 
-`StatValues` is `Record<EmperorStatId, number>`, `NationStatValues` is `Record<NationStatId, number>`, `RegionStatValues` is `Record<RegionStatId, number>`, and `OfficialStatValues` is `Record<OfficialStatId, number>`. `PostId` is a string (see "Posts"). `TaxLevelId` is one of `TAX_LEVEL_IDS` (see "Registries"). `Location` is `'map' | PalaceId`.
+`StatValues` is `Record<EmperorStatId, number>`, `NationStatValues` is `Record<NationStatId, number>`, `RegionStatValues` is `Record<RegionStatId, number>`, and `OfficialStatValues` is `Record<OfficialStatId, number>`. `PostId` is a string (see "Posts"). `TaxLevelId` is one of `TAX_LEVEL_IDS` and `ConsortRankId` one of `CONSORT_RANK_IDS` (see "Registries"). `Location` is `'map' | PalaceId`.
 
 - `schemaVersion` goes up whenever the shape of `GameState` changes. There are no saves yet, so nothing migrates.
 - `turn` counts half-seasons since ascension. `0` is 元年 春上.
@@ -157,10 +171,12 @@ classDiagram
 - `revenue` holds 戶部's state. `taxLevel` is the national tax rate, a `TaxLevelId`; a new game starts at `'normal'` (平). `leviedTurn` is the `turn` of the last 額外徵稅, or `null` before the first; 額外徵稅 is used this half-season when it equals `turn`. The rules live in `src/rules/revenue.ts`.
 - `rites` holds 禮部's state, typed `Rites` in `src/model/rites.ts`. `sacrificeTurn` is the `turn` of the last 祭祀, or `null` before the first. 祭祀 has been held this reign year when the reign year of `sacrificeTurn` equals the current one (`sacrificedThisYear`), the same pattern as `exam.turn`; nothing resets it. 祭祀 was held during the current 早朝 when it equals `turn`, which `returnToMap` reads to decide whether 午 is spent too. A later disaster system reads `sacrificedThisYear`. The rules live in `src/rules/rites.ts`.
 - `army` holds 兵部's state, typed `Army` in `src/model/army.ts`. `soldiers` is the nation's one soldier count (not per region); a new game starts at `BALANCE.army.startingSoldiers`. `training` is the army's training value, a whole number from 0 to `BALANCE.army.maxTraining`; a new game starts at `BALANCE.army.startingTraining`. `conscriptedTurn` is the `turn` of the last 徵召士兵, or `null` before the first; 徵召士兵 is used this half-season when it equals `turn`. `drillStartTurn` is the `turn` the last 操練軍隊 started in, or `null` before the first. The half-seasons of drill left (`drillTurnsLeft`) are derived from it and `BALANCE.army.drillTurns`, not stored. The rules live in `src/rules/army.ts`. `soldiers` and `training` are the national pool only. `legions` holds every 軍團 that exists, typed `Legion` in `src/model/army.ts`, in the order they were formed; a disbanded 軍團 is removed. `legionsFormed` counts every 軍團 ever formed and gives the next ID, so IDs are never reused. In a `Legion`, `general` is the ID of the leading official, `region` the region it is in now, `movedTurn` the `turn` of its last move or `null`, and `route` is `null` while it is stationed, or, while it is returning, the region IDs still to enter, ending with the capital. Whether an official is 賦閑 is derived: no post and no `Legion.general` equal to their ID. The 軍團 rules live in `src/rules/legions.ts`.
+- `consorts` holds every consort of the 後宮, typed `Consort` in `src/model/consorts.ts`, in the order they joined. `id` is the 名妃 ID for a 名妃, so whether a 名妃 is in the 後宮 is found by searching `consorts`, the way `Official.notable` works. `baseAge` is the consort's age in 元年; the current age is derived. `rank` is the 位分, a `ConsortRankId`; at most one consort holds `EMPRESS_RANK`. `favor` is the 寵愛, within the `favor` bounds of `STAT_REGISTRY`. The rules live in `src/rules/consorts.ts`.
 - `dead` is set when the emperor dies. A dead state accepts no action.
 
 Derived values are never stored:
 - age = `BALANCE.ascensionAge + floor(turn / BALANCE.turnsPerYear)`
+- a consort's age = `baseAge + floor(turn / BALANCE.turnsPerYear)` (`consortAge`)
 - reign year = `floor(turn / BALANCE.turnsPerYear) + 1` (元年 is 1)
 - half-season = `HALF_SEASONS[turn % BALANCE.turnsPerYear]`
 
@@ -234,6 +250,19 @@ type BuildingStatus = 'not-started' | 'in-progress' | 'completed';
 
 `createInitialState` copies each entry's `id` and `required` into a `BuildingState` with `progress` and `assigned` at 0, keeping the order, the way it copies regions. The turn loop reads `required` from the state, so `takeAction` needs no content. Adding a building means adding one data entry; no `core` code changes. The 工匠 and building rules live in `src/rules/works.ts`.
 
+## 名妃 data
+`core` does not hold the 名妃 list. `content` does, and passes it to `createInitialState` through this interface, in `src/model/consorts.ts`:
+
+```ts
+const CONSORT_RANK_IDS = [/* 位分, highest first */] as const;
+type ConsortRankId = (typeof CONSORT_RANK_IDS)[number];
+const EMPRESS_RANK: ConsortRankId; // 皇后, the first entry of CONSORT_RANK_IDS
+interface ConsortData { id: string; name: string } // a 名妃
+interface Consort { id: string; name: string; baseAge: number; rank: ConsortRankId; favor: number }
+```
+
+`createInitialState` draws the 皇后 from a stream derived from the seed (`seed ^ constant`), leaving `rngState` untouched like the buildings, with the drawing helper in `src/rules/consorts.ts`. The helper takes the 名妃 list and the consorts already in the 後宮, and leaves those out, so 選妃 (UC-CORE-008) can reuse it. Adding a 名妃 means adding one data entry; no `core` code changes.
+
 ## Posts
 Posts are derived, not stored: `listPosts(state)` builds them from the post registries and the player's regions. A `PostId` is one of:
 - a `CentralPostId`, such as `chancellor`;
@@ -256,7 +285,8 @@ Registries are data. Adding a stat, palace, action, department or court option m
 
 | Registry | Holds |
 |---|---|
-| `STAT_REGISTRY` | Every stat, with its owner (emperor, nation, region or official) and its bounds. `EMPEROR_STAT_IDS`, `NATION_STAT_IDS`, `REGION_STAT_IDS` and `OFFICIAL_STAT_IDS` list each owner's stats, and `STAT_IDS` lists all of them. |
+| `STAT_REGISTRY` | Every stat, with its owner (emperor, nation, region, official or consort) and its bounds. `EMPEROR_STAT_IDS`, `NATION_STAT_IDS`, `REGION_STAT_IDS`, `OFFICIAL_STAT_IDS` and `CONSORT_STAT_IDS` list each owner's stats, and `STAT_IDS` lists all of them. |
+| `CONSORT_RANK_IDS` | The 位分, highest first, in `src/model/consorts.ts`. `EMPRESS_RANK` is the first. |
 | `HALF_SEASONS` | The half-seasons of a year, in order |
 | `ACTION_POINTS` | The action points of a turn, in order |
 | `CATALOG.palaces` | Each palace and the actions it offers |
@@ -327,7 +357,9 @@ type ActionOutcome =
   | { ok: false; reason: ActionRejection; state: GameState }
   | { ok: true; state: GameState; changes: StatChange[]; turnEnd: TurnEnd | null };
 
-function createInitialState(seed: number, eraName: string, regions: readonly RegionData[], names: NamePool, buildings?: readonly BuildingData[]): GameState; // buildings defaults to []
+function createInitialState(seed: number, eraName: string, regions: readonly RegionData[], names: NamePool, buildings?: readonly BuildingData[], famousConsorts?: readonly ConsortData[]): GameState; // buildings and famousConsorts default to []
+function consortAge(state: Pick<GameState, 'turn'>, consort: Consort): number;
+function consortsByRank(state: Pick<GameState, 'consorts'>): Consort[]; // highest 位分 first, joining order within a 位分
 function canEnterPalace(state: GameState, palaceId: PalaceId): boolean;
 function isMorningCourt(state: GameState): boolean;
 function listPosts(state: GameState): PostInfo[];

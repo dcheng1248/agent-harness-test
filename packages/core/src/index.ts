@@ -6,6 +6,7 @@ export {
   NATION_STAT_IDS,
   REGION_STAT_IDS,
   OFFICIAL_STAT_IDS,
+  CONSORT_STAT_IDS,
   STAT_REGISTRY,
 } from "./model/stats";
 export type {
@@ -14,6 +15,7 @@ export type {
   NationStatId,
   RegionStatId,
   OfficialStatId,
+  ConsortStatId,
   StatOwner,
   StatDefinition,
   StatValues,
@@ -151,3 +153,6 @@ export {
   recallLegion,
 } from "./rules/legions";
 export type { LegionRejection, LegionOutcome } from "./rules/legions";
+export { CONSORT_RANK_IDS, EMPRESS_RANK } from "./model/consorts";
+export type { Consort, ConsortData, ConsortRankId } from "./model/consorts";
+export { drawFamousConsort, consortAge, consortsByRank } from "./rules/consorts";

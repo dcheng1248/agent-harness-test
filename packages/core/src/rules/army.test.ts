@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BALANCE,
+  SCHEMA_VERSION,
   canConscript,
   conscriptSoldiers,
   canDrill,
@@ -47,7 +48,7 @@ describe("UC-CORE-024 army state and pool", () => {
   it("UC-CORE-024a a new game has the starting army", () => {
     const state = createInitialState(1, "承平", REGIONS, TEST_NAMES, TEST_BUILDINGS);
     expect(state.army).toEqual({ soldiers: 20000, training: 50, conscriptedTurn: null, drillStartTurn: null, legions: [], legionsFormed: 0 });
-    expect(state.schemaVersion).toBe(11);
+    expect(state.schemaVersion).toBe(SCHEMA_VERSION);
   });
   it("UC-CORE-024a free population subtracts soldiers and 工匠", () => {
     expect(freePopulation(court())).toBe(30480000);

@@ -14,9 +14,11 @@ import {
   formatReign,
   formatTaels,
   formatLegionName,
+  formatConsortTitle,
 } from '@emperor/content';
 import {
   canEnterPalace,
+  consortsByRank,
   findLegion,
   CATALOG,
   DEPARTMENT_IDS,
@@ -62,7 +64,7 @@ import {
   type PalaceId,
   type PostInfo,
 } from '@emperor/core';
-import { PALACE_ANCHORS } from './palaceMap';
+import { HAREM_ANCHOR, PALACE_ANCHORS } from './palaceMap';
 import { escapeHtml } from './html';
 import { legionLabel, renderWorldMap } from './worldMap';
 import { ATLAS_PALACE, COURT_PALACE, countStep, examCandidates, idleOfficials, OPEN_COURT_OPTIONS, type Screen } from './screen';
@@ -99,7 +101,8 @@ export function renderPlayScreen(screen: Of<'play'>, text: UiText, game: GameTex
       const { x, y } = PALACE_ANCHORS[id];
       return `<button type="button" id="palace-${id}" data-palace="${id}" style="left:${x}%;top:${y}%"${canEnterPalace(state, id) ? '' : ' disabled'}>${game.palaces[id].name}</button>`;
     }).join('');
-    return `<main id="palace-map"><h2 class="visually-hidden">${text.mapHeading}</h2><div id="map-stage" class="image-stage">${header}<img id="map-image" src="${images.map}" alt="${text.mapImageAlt}">${buttons}</div></main>`;
+    const harem = `<button type="button" id="open-harem" style="left:${HAREM_ANCHOR.x}%;top:${HAREM_ANCHOR.y}%">${text.haremButton}</button>`;
+    return `<main id="palace-map"><h2 class="visually-hidden">${text.mapHeading}</h2><div id="map-stage" class="image-stage">${header}<img id="map-image" src="${images.map}" alt="${text.mapImageAlt}">${buttons}${harem}</div></main>`;
   }
   if (state.location === COURT_PALACE) return renderCourtView(screen, header, text, game, images);
   const palace = game.palaces[state.location];
@@ -495,6 +498,14 @@ export function renderBudgetScreen(screen: Of<'budget'>, text: UiText, game: Gam
   return `${renderHeader(state, text, game)}<main id="budget-screen"><h2>${text.budgetHeading}</h2><p id="budget-treasury">${game.statLabels.treasury}：${formatTaels(state.nation.treasury)}</p><p id="budget-level">${text.currentTaxLabel}：${game.taxLevels[state.revenue.taxLevel].name}</p><table id="budget-table"><thead>${head}</thead><tbody>${body}${total}</tbody></table><p id="budget-upkeep">${text.halfYearUpkeepLabel}：${upkeep}</p><p id="budget-next">${text.nextCollectionLabel}：${game.halfSeasonLabels[nextCollection(state)]}</p><button type="button" id="back-to-court">${text.backToCourt}</button></main>`;
 }
 
+export function renderHaremScreen(screen: Of<'harem'>, text: UiText, game: GameText): string {
+  const { state } = screen;
+  const consorts = consortsByRank(state)
+    .map((c) => `<button type="button" id="consort-${c.id}" data-consort="${c.id}" disabled>${escapeHtml(formatConsortTitle(c.rank, c.name))}</button>`)
+    .join('');
+  return `${renderHeader(state, text, game)}<main id="harem"><h2>${text.haremHeading}</h2><div id="consort-list">${consorts}</div><button type="button" id="close-harem">${text.haremBack}</button></main>`;
+}
+
 export function renderEndingScreen(screen: Of<'ending'>, text: UiText, _game?: GameText): string {
   const { state } = screen;
   return `<main id="ending"><h1>${text.endingHeading}</h1><p id="ending-era">${text.eraLabel}：${escapeHtml(state.eraName)}</p><p id="ending-reign">${formatReign(getReignYear(state))}</p><p id="ending-age">${formatLifespan(getAge(state))}</p><button type="button" id="restart">${text.restartButton}</button></main>`;
@@ -544,6 +555,8 @@ export function renderScreen(screen: Screen, text: UiText, game: GameText, image
       return renderSacrificeScreen(screen, text, game);
     case 'budget':
       return renderBudgetScreen(screen, text, game);
+    case 'harem':
+      return renderHaremScreen(screen, text, game);
     case 'ending':
       return renderEndingScreen(screen, text, game);
   }

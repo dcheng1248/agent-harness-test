@@ -23,6 +23,8 @@ import {
   moveSelectedLegion,
   recallSelectedLegion,
   closeAtlas,
+  closeHarem,
+  openHarem,
   confirmExamPicks,
   confirmLevy,
   confirmSacrifice,
@@ -82,7 +84,7 @@ if (root) {
   };
   const confirmTyped = (): void => {
     const input = root.querySelector<HTMLInputElement>('#era-input');
-    current = chooseEraName(current, input?.value ?? '', gameText.regions, gameText.officialNames, gameText.buildings);
+    current = chooseEraName(current, input?.value ?? '', gameText.regions, gameText.officialNames, gameText.buildings, gameText.famousConsorts);
     draw();
     if (current.screen === 'era') root.querySelector<HTMLInputElement>('#era-input')?.focus();
   };
@@ -107,7 +109,7 @@ if (root) {
       confirmTyped();
       return;
     } else if (hit('[data-era]')) {
-      current = chooseEraName(current, hit('[data-era]')?.dataset.era ?? '', gameText.regions, gameText.officialNames, gameText.buildings);
+      current = chooseEraName(current, hit('[data-era]')?.dataset.era ?? '', gameText.regions, gameText.officialNames, gameText.buildings, gameText.famousConsorts);
     } else if (hit('[data-palace]')) {
       current = goToPalace(current, hit('[data-palace]')?.dataset.palace as PalaceId);
     } else if (hit('[data-department]')) {
@@ -191,6 +193,10 @@ if (root) {
       current = openAtlas(current);
     } else if (hit('#close-atlas')) {
       current = closeAtlas(current);
+    } else if (hit('#open-harem')) {
+      current = openHarem(current);
+    } else if (hit('#close-harem')) {
+      current = closeHarem(current);
     } else if (hit('#back-to-map')) {
       current = goToMap(current);
     } else if (hit('#continue') || hit('#next-turn')) {

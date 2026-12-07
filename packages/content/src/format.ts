@@ -1,4 +1,4 @@
-import type { EconomyReport, HalfSeasonId, PostInfo, StatChange } from '@emperor/core';
+import type { ConsortRankId, EconomyReport, HalfSeasonId, PostInfo, StatChange } from '@emperor/core';
 import { gameText, uiText } from './index';
 
 const DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -82,4 +82,8 @@ export function formatPostName(post: PostInfo): string {
   if (post.group === 'ministry') return gameText.departments[post.department].name + gameText.ministryRanks[post.rank].name;
   const region = gameText.regions.find((r) => r.id === post.region);
   return (region?.name ?? post.region) + gameText.regionOffices[post.office].name;
+}
+
+export function formatConsortTitle(rank: ConsortRankId, name: string): string {
+  return gameText.consortRanks[rank].name + ' ' + name;
 }

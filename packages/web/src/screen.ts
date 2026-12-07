@@ -22,6 +22,7 @@ import {
   recruitArtisans,
   releaseArtisans,
   type BuildingData,
+  type ConsortData,
   canRecommend,
   confirmExam,
   holdExam,
@@ -104,6 +105,7 @@ export type Screen =
   | { screen: 'levy'; state: GameState; gained?: number }
   | { screen: 'budget'; state: GameState }
   | { screen: 'sacrifice'; state: GameState }
+  | { screen: 'harem'; state: GameState }
   | { screen: 'ending'; state: GameState };
 
 /** The palace that offers the 輿圖. */
@@ -147,11 +149,12 @@ export function chooseEraName(
   regions: readonly RegionData[],
   names: NamePool,
   buildings: readonly BuildingData[],
+  famousConsorts: readonly ConsortData[] = [],
 ): Screen {
   if (screen.screen !== 'era') return screen;
   const name = input.trim();
   if (!isValidEraName(name)) return { ...screen, draft: input, error: true };
-  return { screen: 'play', state: createInitialState(screen.seed, name, regions, names, buildings) };
+  return { screen: 'play', state: createInitialState(screen.seed, name, regions, names, buildings, famousConsorts) };
 }
 
 export function goToPalace(screen: Screen, palaceId: PalaceId): Screen {
@@ -523,6 +526,16 @@ export function selectAtlasRegion(screen: Screen, region: string | null): Screen
 
 export function closeAtlas(screen: Screen): Screen {
   if (screen.screen !== 'atlas') return screen;
+  return { screen: 'play', state: screen.state };
+}
+
+export function openHarem(screen: Screen): Screen {
+  if (screen.screen !== 'play' || screen.state.location !== 'map' || screen.state.dead) return screen;
+  return { screen: 'harem', state: screen.state };
+}
+
+export function closeHarem(screen: Screen): Screen {
+  if (screen.screen !== 'harem') return screen;
   return { screen: 'play', state: screen.state };
 }
 

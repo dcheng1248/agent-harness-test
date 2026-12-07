@@ -37,7 +37,7 @@
   },
   {
     "name": "palace-map",
-    "description": "宮城地圖：頂端半透明橫幅、宮城圖上的五座宮殿按鈕（含宣政殿），圖下無輿圖按鈕",
+    "description": "宮城地圖：頂端半透明橫幅、宮城圖上的五座宮殿按鈕（含宣政殿）與後宮按鈕，圖下無輿圖按鈕",
     "steps": [
       {
         "click": "#start"
@@ -47,6 +47,24 @@
       },
       {
         "waitFor": "#palace-map"
+      }
+    ]
+  },
+  {
+    "name": "harem",
+    "description": "後宮畫面：頂端狀態列、標題、停用的皇后按鈕與返回按鈕",
+    "steps": [
+      {
+        "click": "#start"
+      },
+      {
+        "click": "#era-suggestion-0"
+      },
+      {
+        "click": "#open-harem"
+      },
+      {
+        "waitFor": "#harem"
       }
     ]
   },
