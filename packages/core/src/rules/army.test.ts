@@ -44,21 +44,21 @@ function ok(outcome: { ok: boolean; state: GameState }): GameState {
 }
 
 describe("UC-CORE-024 army state and pool", () => {
-  it("UC-CORE-024 a new game has the starting army", () => {
+  it("UC-CORE-024a a new game has the starting army", () => {
     const state = createInitialState(1, "承平", REGIONS, TEST_NAMES, TEST_BUILDINGS);
     expect(state.army).toEqual({ soldiers: 20000, training: 50, conscriptedTurn: null, drillStartTurn: null });
     expect(state.schemaVersion).toBe(10);
   });
-  it("UC-CORE-024 free population subtracts soldiers and 工匠", () => {
+  it("UC-CORE-024a free population subtracts soldiers and 工匠", () => {
     expect(freePopulation(court())).toBe(30480000);
     expect(freePopulation(withSoldiers(court(), 500000))).toBe(30000000);
     expect(freePopulation(withSoldiers(court(), 40000000))).toBe(0);
   });
-  it("UC-CORE-024 maxConscript is 1% rounded to the nearest step", () => {
+  it("UC-CORE-024b maxConscript is 1% rounded to the nearest step", () => {
     expect(maxConscript(court())).toBe(300000);
     expect(maxConscript(withSoldiers(withPopulation(court(), 24999), 0))).toBe(0);
   });
-  it("UC-CORE-024 conscripting and recruiting share the pool", () => {
+  it("UC-CORE-024a conscripting and recruiting share the pool", () => {
     expect(maxRecruit(ok(conscriptSoldiers(court(), 300000)))).toBe(300000);
     const recruited = ok(recruitArtisans(court(), 300000));
     expect(maxConscript(recruited)).toBe(300000);
@@ -66,7 +66,7 @@ describe("UC-CORE-024 army state and pool", () => {
 });
 
 describe("UC-CORE-024 conscriptSoldiers", () => {
-  it("UC-CORE-024 conscripting adds soldiers once per 早朝 and dilutes training", () => {
+  it("UC-CORE-024c UC-CORE-024d conscripting adds soldiers once per 早朝 and dilutes training", () => {
     const before = court();
     expect(canConscript(before)).toBe(true);
     const after = ok(conscriptSoldiers(before, 10000));
@@ -79,11 +79,11 @@ describe("UC-CORE-024 conscriptSoldiers", () => {
     const again = conscriptSoldiers(after, 10000);
     expect(again).toEqual({ ok: false, reason: "already-used", state: after });
   });
-  it("UC-CORE-024 conscripting with no soldiers sets training to 0", () => {
+  it("UC-CORE-024d conscripting with no soldiers sets training to 0", () => {
     const state = withSoldiers(court(), 0, 80);
     expect(ok(conscriptSoldiers(state, 10000)).army.training).toBe(0);
   });
-  it("UC-CORE-024 conscript rejections in order", () => {
+  it("UC-CORE-024e conscript rejections in order", () => {
     const map = { ...court(), location: "map" as const };
     const dead = { ...court(), dead: true };
     for (const s of [map, dead]) {
@@ -108,7 +108,7 @@ describe("UC-CORE-024 conscriptSoldiers", () => {
 });
 
 describe("UC-CORE-024 releaseSoldiers", () => {
-  it("UC-CORE-024 releasing is free, repeatable and keeps training", () => {
+  it("UC-CORE-024f releasing is free, repeatable and keeps training", () => {
     const start = court();
     const once = ok(releaseSoldiers(start, 10000));
     const twice = ok(releaseSoldiers(once, 10000));
@@ -116,7 +116,7 @@ describe("UC-CORE-024 releaseSoldiers", () => {
     expect(twice.army.training).toBe(50);
     expect(twice.nation.treasury).toBe(start.nation.treasury);
   });
-  it("UC-CORE-024 release rejections", () => {
+  it("UC-CORE-024g release rejections", () => {
     const c = court();
     for (const n of [30000, 0, 5000]) {
       const out = releaseSoldiers(c, n);
@@ -130,7 +130,7 @@ describe("UC-CORE-024 releaseSoldiers", () => {
 });
 
 describe("UC-CORE-025 startDrill", () => {
-  it("UC-CORE-025 starting a drill pays once and stamps the turn", () => {
+  it("UC-CORE-025b starting a drill pays once and stamps the turn", () => {
     const before = court();
     expect(canDrill(before)).toBe(true);
     const after = ok(startDrill(before));
@@ -144,12 +144,12 @@ describe("UC-CORE-025 startDrill", () => {
     const again = startDrill(after);
     expect(again).toEqual({ ok: false, reason: "already-drilling", state: after });
   });
-  it("UC-CORE-025 a drill can start with no money and no soldiers", () => {
+  it("UC-CORE-025b a drill can start with no money and no soldiers", () => {
     const base = withSoldiers(court(), 0);
     const poor = { ...base, nation: { ...base.nation, treasury: 0 } };
     expect(ok(startDrill(poor)).nation.treasury).toBe(-100000);
   });
-  it("UC-CORE-025 drill rejections", () => {
+  it("UC-CORE-025c drill rejections", () => {
     const running = ok(startDrill(court()));
     const map = { ...running, location: "map" as const };
     const dead = { ...running, dead: true };
@@ -159,7 +159,7 @@ describe("UC-CORE-025 startDrill", () => {
       expect(out.state).toBe(s);
     }
   });
-  it("UC-CORE-025 drillTurnsLeft", () => {
+  it("UC-CORE-025a drillTurnsLeft", () => {
     const at = (turn: number, drillStartTurn: number | null) =>
       court({ turn, army: { ...court().army, drillStartTurn } });
     expect(drillTurnsLeft(at(5, null))).toBe(0);

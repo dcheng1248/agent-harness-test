@@ -43,15 +43,15 @@ const hit = (v: number) => v < 0.03;
 const cand = (): Candidate => ({ name: "某某", stats: civil.stats, notable: null });
 
 describe("UC-CORE-017 canRecommend", () => {
-  it("UC-CORE-017 is true in a fresh 早朝", () => {
+  it("UC-CORE-017b is true in a fresh 早朝", () => {
     expect(canRecommend(court())).toBe(true);
   });
-  it("UC-CORE-017 is false on the map and when dead", () => {
+  it("UC-CORE-017b is false on the map and when dead", () => {
     const state = court();
     expect(canRecommend(returnToMap(state))).toBe(false);
     expect(canRecommend({ ...state, dead: true })).toBe(false);
   });
-  it("UC-CORE-017 is false after recommend this turn, true again next turn", () => {
+  it("UC-CORE-017b is false after recommend this turn, true again next turn", () => {
     const state = court();
     const out = recommend(state, TEST_NOTABLES, TEST_NAMES);
     expect(canRecommend(out.state)).toBe(false);
@@ -60,12 +60,12 @@ describe("UC-CORE-017 canRecommend", () => {
 });
 
 describe("UC-CORE-017 rejections", () => {
-  it("UC-CORE-017 recommend on the map is not-in-court", () => {
+  it("UC-CORE-017f recommend on the map is not-in-court", () => {
     const state = returnToMap(court());
     const out = recommend(state, TEST_NOTABLES, TEST_NAMES);
     expect(out).toEqual({ ok: false, reason: "not-in-court", state });
   });
-  it("UC-CORE-017 recommend twice is already-used and returns the same state", () => {
+  it("UC-CORE-017f recommend twice is already-used and returns the same state", () => {
     const first = recommend(court(), TEST_NOTABLES, TEST_NAMES);
     if (!first.ok) throw new Error("expected ok");
     const second = recommend(first.state, TEST_NOTABLES, TEST_NAMES);
@@ -74,7 +74,7 @@ describe("UC-CORE-017 rejections", () => {
     expect(second.reason).toBe("already-used");
     expect(second.state).toBe(first.state);
   });
-  it("UC-CORE-017 accept and decline without a candidate are no-candidate", () => {
+  it("UC-CORE-017h accept and decline without a candidate are no-candidate", () => {
     const state = court();
     for (const fn of [acceptCandidate, declineCandidate]) {
       const out = fn(state);
@@ -82,7 +82,7 @@ describe("UC-CORE-017 rejections", () => {
       if (!out.ok) expect(out.reason).toBe("no-candidate");
     }
   });
-  it("UC-CORE-017 accept and decline on the map are not-in-court", () => {
+  it("UC-CORE-017h accept and decline on the map are not-in-court", () => {
     const state = returnToMap(court());
     for (const fn of [acceptCandidate, declineCandidate]) {
       const out = fn(state);
@@ -90,7 +90,7 @@ describe("UC-CORE-017 rejections", () => {
       if (!out.ok) expect(out.reason).toBe("not-in-court");
     }
   });
-  it("UC-CORE-017 a candidate from an earlier turn is no-candidate", () => {
+  it("UC-CORE-017h a candidate from an earlier turn is no-candidate", () => {
     const base = court();
     const state = { ...base, recommendation: { turn: base.turn - 1, candidate: cand() } };
     for (const fn of [acceptCandidate, declineCandidate]) {
@@ -102,7 +102,7 @@ describe("UC-CORE-017 rejections", () => {
 });
 
 describe("UC-CORE-017 drawing", () => {
-  it("UC-CORE-017 chance grows with 學識 and 魄力", () => {
+  it("UC-CORE-017c chance grows with 學識 and 魄力", () => {
     const rngState = rngWhere((v) => v >= 0.03 && v < 0.08);
     const high = recommend(
       court({ rngState, stats: { ...STATS, learning: 100, resolve: 100 } }),
@@ -119,7 +119,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(low.candidate.notable).toBeNull();
   });
 
-  it("UC-CORE-017 the pick is weighted by 學識 for 文 and 魄力 for 武", () => {
+  it("UC-CORE-017d the pick is weighted by 學識 for 文 and 魄力 for 武", () => {
     const stats = { ...STATS, learning: 30, resolve: 90 };
     const pick = (rngState: number) => {
       const out = recommend(court({ rngState, stats }), [civil, military], TEST_NAMES);
@@ -130,7 +130,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(pick(rngWhere2(hit, (v) => v > 30 / 120 + 0.01))).toBe("military");
   });
 
-  it("UC-CORE-017 an eligible 名臣 with weight 0 gives an ordinary candidate", () => {
+  it("UC-CORE-017e an eligible 名臣 with weight 0 gives an ordinary candidate", () => {
     const rngState = rngWhere(hit);
     const zero = { ...military, gate: { stat: "learning" as const, min: 0 } };
     const out = recommend(
@@ -142,7 +142,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(out.candidate.notable).toBeNull();
   });
 
-  it("UC-CORE-017 no eligible 名臣 gives an ordinary candidate", () => {
+  it("UC-CORE-017e no eligible 名臣 gives an ordinary candidate", () => {
     const rngState = rngWhere(hit);
     const out = recommend(
       court({ rngState, stats: { ...STATS, learning: 0, resolve: 0 } }),
@@ -153,7 +153,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(out.candidate.notable).toBeNull();
   });
 
-  it("UC-CORE-017 a 名臣 already at court is not eligible", () => {
+  it("UC-CORE-017a a 名臣 already at court is not eligible", () => {
     const base = court();
     const officials = base.officials.map((o, i) => (i === 0 ? { ...o, notable: "civil" } : o));
     const out = recommend(
@@ -165,7 +165,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(out.candidate.notable).toBeNull();
   });
 
-  it("UC-CORE-017 a 名臣 whose gate is unmet is never drawn", () => {
+  it("UC-CORE-017a a 名臣 whose gate is unmet is never drawn", () => {
     for (let n = 0; n < 200; n += 1) {
       const out = recommend(court({ rngState: rngWhereNth(n), stats: STATS }), [locked, both], TEST_NAMES);
       if (!out.ok) throw new Error("expected ok");
@@ -173,7 +173,7 @@ describe("UC-CORE-017 drawing", () => {
     }
   });
 
-  it("UC-CORE-017 an ordinary candidate is drawn as at the start, with a free name", () => {
+  it("UC-CORE-017e an ordinary candidate is drawn as at the start, with a free name", () => {
     const base = court();
     const rngState = rngWhere((v) => v >= 0.08);
     const out = recommend({ ...base, rngState, stats: STATS }, TEST_NOTABLES, TEST_NAMES);
@@ -190,7 +190,7 @@ describe("UC-CORE-017 drawing", () => {
     expect(out.state.recommendation).toEqual({ turn: base.turn, candidate: out.candidate });
   });
 
-  it("UC-CORE-017 a drawn 名臣 carries its fixed name and stats", () => {
+  it("UC-CORE-017d a drawn 名臣 carries its fixed name and stats", () => {
     const out = recommend(
       court({ rngState: rngWhere(hit), stats: { ...STATS, learning: 100, resolve: 0 } }),
       [civil],
@@ -217,7 +217,7 @@ describe("UC-CORE-017 deciding", () => {
     return out;
   };
 
-  it("UC-CORE-017 accept appends an idle official with the next ID", () => {
+  it("UC-CORE-017g accept appends an idle official with the next ID", () => {
     const { state, candidate } = drawn();
     const out = acceptCandidate(state);
     if (!out.ok) throw new Error("expected ok");
@@ -236,7 +236,7 @@ describe("UC-CORE-017 deciding", () => {
     expect(canRecommend(out.state)).toBe(false);
   });
 
-  it("UC-CORE-017 decline keeps officials and the random stream", () => {
+  it("UC-CORE-017g decline keeps officials and the random stream", () => {
     const { state } = drawn();
     const out = declineCandidate(state);
     if (!out.ok) throw new Error("expected ok");
@@ -245,7 +245,7 @@ describe("UC-CORE-017 deciding", () => {
     expect(out.state.rngState).toBe(state.rngState);
   });
 
-  it("UC-CORE-017 a declined 名臣 can be drawn again, an accepted one cannot", () => {
+  it("UC-CORE-017i a declined 名臣 can be drawn again, an accepted one cannot", () => {
     const stats = { ...STATS, learning: 100, resolve: 0 };
     const rngState = rngWhere(hit);
     const first = recommend(court({ rngState, stats }), [civil], TEST_NAMES);

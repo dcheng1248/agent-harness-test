@@ -67,7 +67,7 @@ describe('title screen', () => {
 });
 
 describe('start flow', () => {
-  it('UC-WEB-002 title screen has the start button inside the image stage', () => {
+  it('UC-WEB-002a title screen has the start button inside the image stage', () => {
     const html = renderTitleScreen(uiText, images);
     expect(html).toContain(`<button type="button" id="start">${uiText.startButton}</button></div>`);
   });
@@ -78,7 +78,7 @@ const state = createInitialState(7, '承平', gameText.regions, gameText.officia
 describe('era screen', () => {
   const era: Extract<Screen, { screen: 'era' }> = { screen: 'era', seed: 7, suggestions: ['承平', '景和', '永綏'], draft: '', error: false };
 
-  it('UC-WEB-003 renders three suggestions, the input, the confirm button and no error', () => {
+  it('UC-WEB-003a renders three suggestions, the input, the confirm button and no error', () => {
     const html = renderEraScreen(era, uiText);
     expect(html).toContain('id="era-screen"');
     ['承平', '景和', '永綏'].forEach((n, i) => {
@@ -91,7 +91,7 @@ describe('era screen', () => {
     expect(html).not.toContain('era-error');
   });
 
-  it('UC-WEB-003 with an error shows the alert and escapes the draft', () => {
+  it('UC-WEB-003c with an error shows the alert and escapes the draft', () => {
     const html = renderEraScreen({ ...era, draft: '<b>', error: true }, uiText);
     expect(html).toContain('id="era-error"');
     expect(html).toContain('role="alert"');
@@ -105,7 +105,7 @@ describe('era screen', () => {
 });
 
 describe('game screens', () => {
-  it('UC-WEB-004 header shows date, action point, age and the 4 stats', () => {
+  it('UC-WEB-004a header shows date, action point, age and the 4 stats', () => {
     const html = renderHeader(state, uiText, gameText);
     expect(html).toContain('承平元年 春上');
     expect(html).toContain('朝');
@@ -118,7 +118,7 @@ describe('game screens', () => {
     }
   });
 
-  it('UC-WEB-004 map shows the image with one positioned button per palace, a hidden heading and no 輿圖', () => {
+  it('UC-WEB-004c map shows the image with one positioned button per palace, a hidden heading and no 輿圖', () => {
     const html = renderPlayScreen({ screen: 'play', state }, uiText, gameText, images);
     expect(html.startsWith('<main id="palace-map">')).toBe(true);
     expect(html.indexOf('id="map-stage"')).toBeLessThan(html.indexOf('<header id="game-header"'));
@@ -137,7 +137,7 @@ describe('game screens', () => {
     expect(html).not.toContain('palace-grid');
   });
 
-  it('UC-WEB-004 宣政殿 is a disabled map button outside 朝', () => {
+  it('UC-WEB-004d 宣政殿 is a disabled map button outside 朝', () => {
     const noon = renderPlayScreen({ screen: 'play', state: { ...state, actionPoint: 1 } }, uiText, gameText, images);
     const { x, y } = PALACE_ANCHORS.xuanzheng;
     expect(noon).toContain(`<button type="button" id="palace-xuanzheng" data-palace="xuanzheng" style="left:${x}%;top:${y}%" disabled>${gameText.palaces.xuanzheng.name}</button>`);
@@ -146,7 +146,7 @@ describe('game screens', () => {
     expect(dawn).not.toContain(' disabled>');
   });
 
-  it('UC-WEB-004 palace shows name, description, actions and 返回', () => {
+  it('UC-WEB-004e palace shows name, description, actions and 返回', () => {
     const inside = enterPalace(state, 'chongwen');
     const html = renderPlayScreen({ screen: 'play', state: inside }, uiText, gameText, images);
     expect(html).toContain('id="palace-view"');
@@ -160,7 +160,7 @@ describe('game screens', () => {
     expect(uiText.backToMap).toBe('返回宮城');
   });
 
-  it('UC-WEB-004 each palace shows its background with the header as a banner and a text panel', () => {
+  it('UC-WEB-004b UC-WEB-004e each palace shows its background with the header as a banner and a text panel', () => {
     for (const id of PALACE_IDS.filter((p) => p !== COURT_PALACE)) {
       const html = renderPlayScreen({ screen: 'play', state: enterPalace(state, id) }, uiText, gameText, images);
       expect(html.startsWith('<main id="palace-view">')).toBe(true);
@@ -176,7 +176,7 @@ describe('game screens', () => {
     }
   });
 
-  it('UC-WEB-004 screens without an image keep the header above the content', () => {
+  it('UC-WEB-004b screens without an image keep the header above the content', () => {
     const economy = { taxIncome: 0, upkeep: 0, wages: 0, soldierWages: 0, regionChanges: [] };
     const result = renderScreen({ screen: 'result', state, actionId: 'study', changes: [] }, uiText, gameText, images);
     const summary = renderScreen(
@@ -190,7 +190,7 @@ describe('game screens', () => {
     for (const html of [result, summary, atlas, ...extra]) expect(html.startsWith('<header id="game-header"')).toBe(true);
   });
 
-  it('UC-WEB-004 a palace with no actions shows the empty line instead of an action list', () => {
+  it('UC-WEB-004f a palace with no actions shows the empty line instead of an action list', () => {
     const html = renderPlayScreen({ screen: 'play', state: enterPalace(state, 'yuhuayuan') }, uiText, gameText, images);
     expect(html).toContain('id="palace-view"');
     expect(html).toContain(gameText.palaces.yuhuayuan.name);
@@ -201,7 +201,7 @@ describe('game screens', () => {
     expect(html).toContain('id="back-to-map"');
   });
 
-  it('UC-WEB-004 result shows the action name and change line with #continue', () => {
+  it('UC-WEB-004g result shows the action name and change line with #continue', () => {
     const html = renderResultScreen(
       { screen: 'result', state, actionId: 'study', changes: [{ stat: 'learning', amount: 3 }, { stat: 'health', amount: -1 }] },
       uiText,
@@ -214,7 +214,7 @@ describe('game screens', () => {
     expect(html).toContain('繼續');
   });
 
-  it('UC-WEB-004 summary shows 春上總結, the totals and 進入春下', () => {
+  it('UC-WEB-004h summary shows 春上總結, the totals and 進入春下', () => {
     const html = renderSummaryScreen(
       {
         screen: 'summary',
@@ -240,7 +240,7 @@ describe('game screens', () => {
     expect(html).toContain('進入春下');
   });
 
-  it('UC-WEB-004 the header shows only emperor stats and 國庫', () => {
+  it('UC-WEB-004a the header shows only emperor stats and 國庫', () => {
     const html = renderHeader(state, uiText, gameText);
     expect(html.match(/data-stat="/g)).toHaveLength(4);
     expect(html).toMatch(/id="header-treasury">國庫 500,000 兩</);
@@ -248,7 +248,7 @@ describe('game screens', () => {
     expect(renderHeader(poor, uiText, gameText)).toContain('國庫 −20,000 兩');
   });
 
-  it('UC-WEB-006 only 崇文館 shows 輿圖, after the actions and before 返回宮城', () => {
+  it('UC-WEB-006a only 崇文館 shows 輿圖, after the actions and before 返回宮城', () => {
     const html = renderPlayScreen({ screen: 'play', state: enterPalace(state, 'chongwen') }, uiText, gameText, images);
     expect(html).toMatch(/id="open-atlas"[^>]*>輿圖</);
     expect(html.indexOf('id="palace-nav"')).toBeGreaterThan(html.indexOf('id="action-arts"'));
@@ -259,7 +259,7 @@ describe('game screens', () => {
     }
   });
 
-  it('UC-WEB-004 the summary shows tax, upkeep and region changes', () => {
+  it('UC-WEB-004h the summary shows tax, upkeep and region changes', () => {
     const base = {
       screen: 'summary' as const,
       state: { ...state, turn: 1 },
@@ -299,7 +299,7 @@ describe('game screens', () => {
       renderAtlasScreen(region === undefined ? { screen: 'atlas', state } : { screen: 'atlas', state, region }, uiText, gameText);
     const cell = (html: string, id: string): string => html.match(new RegExp(`<button[^>]*data-region="${id}".*?</button>`))?.[0] ?? '';
 
-    it('UC-WEB-006 draws a grid of 28 region buttons and 14 empty cells', () => {
+    it('UC-WEB-006b draws a grid of 28 region buttons and 14 empty cells', () => {
       const html = atlas();
       expect(html).toContain('id="atlas"');
       expect(html).toContain('<h2>輿圖</h2>');
@@ -309,7 +309,7 @@ describe('game screens', () => {
       expect(html).not.toContain('atlas-table');
     });
 
-    it('UC-WEB-006 region cells sit on their grid cell, take the owner colour and mark only the capital', () => {
+    it('UC-WEB-006b region cells sit on their grid cell, take the owner colour and mark only the capital', () => {
       const html = atlas();
       const g = cell(html, 'guanzhong');
       expect(g).toContain('grid-column:3;grid-row:4');
@@ -322,7 +322,7 @@ describe('game screens', () => {
       expect(html.match(/capital-mark/g)).toHaveLength(1);
     });
 
-    it('UC-WEB-006 shows a hint and no panel until a region is selected, and a legend of nations', () => {
+    it('UC-WEB-006c UC-WEB-006d shows a hint and no panel until a region is selected, and a legend of nations', () => {
       const html = atlas();
       expect(html).not.toContain('id="region-panel"');
       expect(html).toContain('id="atlas-hint"');
@@ -331,7 +331,7 @@ describe('game screens', () => {
       expect(items.map((m) => m[1])).toEqual(gameText.nations.map((n) => n.color));
     });
 
-    it('UC-WEB-006 a selected region opens a panel with owner and stats', () => {
+    it('UC-WEB-006c a selected region opens a panel with owner and stats', () => {
       const html = atlas('shangjing');
       const panel = html.match(/<section id="region-panel">.*?<\/section>/)?.[0] ?? '';
       expect(panel).toContain('<h3 id="region-panel-name">上京</h3>');
@@ -346,7 +346,7 @@ describe('game screens', () => {
       expect(atlas('guanzhong')).toContain('<dd id="region-owner">本朝</dd>');
     });
 
-    it('UC-WEB-006 a state region unknown to content is not drawn and a content region missing from state is empty', () => {
+    it('UC-WEB-006b a state region unknown to content is not drawn and a content region missing from state is empty', () => {
       const extra: GameState = { ...state, regions: [...state.regions, { id: 'zz', owner: 'zz', stats: state.regions[0]!.stats }] };
       expect(renderAtlasScreen({ screen: 'atlas', state: extra }, uiText, gameText)).not.toContain('data-region="zz"');
       const missing: GameState = { ...state, regions: state.regions.filter((r) => r.id !== 'shangjing') };
@@ -355,13 +355,13 @@ describe('game screens', () => {
       expect(html.match(/class="map-cell map-empty"/g)).toHaveLength(15);
     });
 
-    it('UC-WEB-006 keeps the close button and dispatches through renderScreen', () => {
+    it('UC-WEB-006e keeps the close button and dispatches through renderScreen', () => {
       expect(atlas()).toMatch(/id="close-atlas"[^>]*>返回崇文館</);
       expect(renderScreen({ screen: 'atlas', state }, uiText, gameText, images)).toContain('id="atlas"');
     });
   });
 
-  it('UC-WEB-004 renderScreen dispatches every screen kind', () => {
+  it('UC-WEB-004h renderScreen dispatches every screen kind', () => {
     const screens: Screen[] = [{ screen: 'title' }, { screen: 'play', state }];
     expect(renderScreen(screens[0] as Screen, uiText, gameText, images)).toContain('id="start"');
     expect(renderScreen(screens[1] as Screen, uiText, gameText, images)).toContain('id="palace-map"');
@@ -369,7 +369,7 @@ describe('game screens', () => {
 });
 
 describe('palace panel without a description', () => {
-  it('UC-WEB-004 never emits an empty description paragraph', () => {
+  it('UC-WEB-004f never emits an empty description paragraph', () => {
     const noText = { ...gameText, palaces: { ...gameText.palaces, chongwen: { ...gameText.palaces.chongwen, description: undefined as unknown as string } } };
     const html = renderPlayScreen({ screen: 'play', state: enterPalace(state, 'chongwen') }, uiText, noText, images);
     expect(html).not.toContain('palace-description');
@@ -388,7 +388,7 @@ describe('宣政殿', () => {
       ? `<button type="button" id="court-option-${id}" data-court-option="${id}">${gameText.courtOptions[id].name}</button>`
       : `<button type="button" id="court-option-${id}" data-court-option="${id}" disabled>${gameText.courtOptions[id].name}<span class="court-option-tag">${uiText.notYetOpen}</span></button>`;
 
-  it('UC-WEB-007 宣政殿 has the image, banner and court row but no panel', () => {
+  it('UC-WEB-007a UC-WEB-007b 宣政殿 has the image, banner and court row but no panel', () => {
     const html = renderPlayScreen({ screen: 'play', state: court }, uiText, gameText, images);
     expect(html.startsWith('<main id="palace-view" class="court-view">')).toBe(true);
     expect(html).toContain(`<h2 class="visually-hidden">${gameText.palaces.xuanzheng.name}</h2>`);
@@ -407,7 +407,7 @@ describe('宣政殿', () => {
     expect(html.indexOf(leave)).toBeGreaterThan(last);
   });
 
-  it('UC-WEB-007 an open department is highlighted and lists its options, 開科取士 and 舉薦人選 and 官員任命 enabled', () => {
+  it('UC-WEB-007c UC-WEB-007e an open department is highlighted and lists its options, 開科取士 and 舉薦人選 and 官員任命 enabled', () => {
     const html = renderPlayScreen({ screen: 'play', state: court, department: 'personnel' }, uiText, gameText, images);
     for (const id of DEPARTMENT_IDS) expect(html).toContain(departmentButton(id, id === 'personnel'));
     expect(html).toContain('<div id="court-options">');
@@ -424,7 +424,7 @@ describe('宣政殿', () => {
     expect(html).toContain('<button type="button" id="court-option-appoint-officials" data-court-option="appoint-officials">官員任命</button>');
   });
 
-  it.each(DEPARTMENT_IDS)('UC-WEB-007 the options of %s follow its own button in the department row', (open) => {
+  it.each(DEPARTMENT_IDS)('UC-WEB-007c the options of %s follow its own button in the department row', (open) => {
     const html = renderPlayScreen({ screen: 'play', state: court, department: open }, uiText, gameText, images);
     const options = DEPARTMENTS[open].options
       .map(optionButton)
@@ -436,7 +436,7 @@ describe('宣政殿', () => {
     expect(html.split('id="court-options"').length).toBe(2);
   });
 
-  it('UC-WEB-007 no department is open, no options list is rendered', () => {
+  it('UC-WEB-007c no department is open, no options list is rendered', () => {
     const html = renderPlayScreen({ screen: 'play', state: court }, uiText, gameText, images);
     expect(html).not.toContain('id="court-options"');
     expect(html).not.toContain('is-open');
@@ -447,7 +447,7 @@ describe('官員任命', () => {
   const court = enterPalace(state, 'xuanzheng');
   const render = (screen: Screen): string => renderScreen(screen, uiText, gameText, images);
 
-  it('UC-WEB-008 the post list', () => {
+  it('UC-WEB-008a the post list', () => {
     const html = render({ screen: 'appoint', state: court });
     expect(html).toContain('id="game-header"');
     expect(html).toContain('id="appoint-screen"');
@@ -477,7 +477,7 @@ describe('官員任命', () => {
     expect(html).toContain('id="back-to-court"');
   });
 
-  it('UC-WEB-008 a vacant post shows 空缺', () => {
+  it('UC-WEB-008a a vacant post shows 空缺', () => {
     const vacant: GameState = { ...court, officials: court.officials.map((o) => (o.post === 'chancellor' ? { ...o, post: null } : o)) };
     const html = render({ screen: 'appoint', state: vacant });
     const at = html.indexOf('data-post-row="chancellor"');
@@ -487,7 +487,7 @@ describe('官員任命', () => {
     expect(html).not.toContain('undefined');
   });
 
-  it('UC-WEB-008 a selected post lists the idle officials', () => {
+  it('UC-WEB-008b a selected post lists the idle officials', () => {
     const html = render({ screen: 'appoint', state: court, post: 'chancellor', sort: 'military' });
     const holder = court.officials.find((o) => o.post === 'chancellor')!;
     const headStart = html.indexOf('<h3 id="selected-post">');
@@ -509,7 +509,7 @@ describe('官員任命', () => {
     expect(html).not.toContain('post-group-central');
   });
 
-  it('UC-WEB-008 no idle officials', () => {
+  it('UC-WEB-008b no idle officials', () => {
     const none: GameState = { ...court, officials: court.officials.filter((o) => o.post !== null) };
     const html = render({ screen: 'appoint', state: none, post: 'chancellor' });
     expect(html).toContain('<p id="no-idle">並無賦閑官員</p>');
@@ -518,7 +518,7 @@ describe('官員任命', () => {
 });
 
 describe('ending', () => {
-  it('UC-WEB-005 ending shows 駕崩, the 年號, 在位N年, 享年N歲 and 再開新局', () => {
+  it('UC-WEB-005a ending shows 駕崩, the 年號, 在位N年, 享年N歲 and 再開新局', () => {
     const html = renderEndingScreen({ screen: 'ending', state: { ...state, dead: true } }, uiText, gameText);
     expect(html).toContain('id="ending"');
     expect(html).toContain('駕崩');
@@ -540,7 +540,7 @@ describe('舉薦人選', () => {
   const render = (s: GameState): string => renderScreen({ screen: 'recommend', state: s }, uiText, gameText, images);
   const stats = { administration: 71, military: 62, ambition: 33, loyalty: 88 };
 
-  it('UC-WEB-009 an ordinary candidate shows name and four stats, with no 名臣 mark', () => {
+  it('UC-WEB-009b an ordinary candidate shows name and four stats, with no 名臣 mark', () => {
     const html = render(withCandidate({ name: '<林&"遠">', stats, notable: null }));
     expect(html).toContain('<main id="recommend-screen">');
     expect(html).toContain(`<h2>${uiText.recommendHeading}</h2>`);
@@ -558,7 +558,7 @@ describe('舉薦人選', () => {
     expect(html).not.toContain('back-to-court');
   });
 
-  it('UC-WEB-009 a 名臣 candidate carries data-notable and the 名臣 mark', () => {
+  it('UC-WEB-009b a 名臣 candidate carries data-notable and the 名臣 mark', () => {
     const html = render(withCandidate({ name: '某臣', stats, notable: 'guan-zhong' }));
     expect(html).toContain('id="candidate" data-notable="guan-zhong"');
     expect(html).toContain(`<span class="notable-mark">${uiText.notableMark}</span>`);
@@ -567,14 +567,14 @@ describe('舉薦人選', () => {
     expect(html.indexOf('notable-mark')).toBeLessThan(html.indexOf('</h3>'));
   });
 
-  it('UC-WEB-009 with no candidate only a way back to 宣政殿 is shown', () => {
+  it('UC-WEB-009d with no candidate only a way back to 宣政殿 is shown', () => {
     const html = render(withCandidate(null));
     expect(html).toContain(`<p id="no-candidate">${uiText.noCandidate}</p>`);
     expect(html).toContain('id="back-to-court"');
     for (const absent of ['accept-candidate', 'decline-candidate', 'id="candidate"']) expect(html).not.toContain(absent);
   });
 
-  it('UC-WEB-009 the 舉薦人選 option is disabled and tagged once used this 早朝, enabled otherwise', () => {
+  it('UC-WEB-009e the 舉薦人選 option is disabled and tagged once used this 早朝, enabled otherwise', () => {
     const view = (s: GameState): string => renderPlayScreen({ screen: 'play', state: s, department: 'personnel' }, uiText, gameText, images);
     const used = view({ ...court, recommendation: { turn: court.turn, candidate: null } });
     expect(used).toContain(
@@ -604,7 +604,7 @@ describe('開科取士', () => {
     return html.slice(at, html.indexOf('</button>', at) + 9);
   };
 
-  it('UC-WEB-010 renders heading, count and rows in candidate order', () => {
+  it('UC-WEB-010b renders heading, count and rows in candidate order', () => {
     const s = held();
     const html = render({ screen: 'exam', state: s, picks: [] });
     expect(html.indexOf('<header id="game-header"')).toBeLessThan(html.indexOf('<main id="exam-screen">'));
@@ -625,7 +625,7 @@ describe('開科取士', () => {
     }
   });
 
-  it('UC-WEB-010 a 名臣 row carries data-notable and the mark; others do not', () => {
+  it('UC-WEB-010b a 名臣 row carries data-notable and the mark; others do not', () => {
     const s = held();
     const cands = s.exam!.candidates!.map((c, i) => (i === 1 ? { ...c, name: '某<臣>', notable: 'guan-zhong' } : { ...c, notable: null }));
     const html = render({ screen: 'exam', state: { ...s, exam: { turn: s.turn, candidates: cands } }, picks: [] });
@@ -635,7 +635,7 @@ describe('開科取士', () => {
     expect(html.split('notable-mark').length).toBe(2);
   });
 
-  it('UC-WEB-010 sorted rows, pressed sort button and ticks', () => {
+  it('UC-WEB-010d sorted rows, pressed sort button and ticks', () => {
     const s = held();
     const html = render({ screen: 'exam', state: s, picks: [0, 2], sort: 'military' });
     expect(html).toContain(`id="exam-picked">${uiText.examPicked}：2</`);
@@ -653,7 +653,7 @@ describe('開科取士', () => {
     expect(html).not.toMatch(/id="exam-pick-1"[^>]*checked/);
   });
 
-  it('UC-WEB-010 with no pending candidates only a way back is shown', () => {
+  it('UC-WEB-010f with no pending candidates only a way back is shown', () => {
     const html = render({ screen: 'exam', state: court, picks: [] });
     expect(html).toContain(`<p id="no-exam-candidates">${uiText.noExamCandidates}</p>`);
     expect(html).toContain('id="back-to-court"');
@@ -661,7 +661,7 @@ describe('開科取士', () => {
     expect(html).not.toContain('id="exam-list"');
   });
 
-  it('UC-WEB-007 開科取士 is enabled at turn 0, tagged 已開科 once held', () => {
+  it('UC-WEB-007h 開科取士 is enabled at turn 0, tagged 已開科 once held', () => {
     expect(examButton(court)).toBe(
       `<button type="button" id="court-option-hold-exams" data-court-option="hold-exams">${gameText.courtOptions['hold-exams'].name}</button>`,
     );
@@ -676,7 +676,7 @@ describe('開科取士', () => {
   it.each([
     [8, '二'],
     [16, '一'],
-  ])('UC-WEB-007 at turn %i the tag counts the years to the next exam', (turn, years) => {
+  ])('UC-WEB-007h at turn %i the tag counts the years to the next exam', (turn, years) => {
     const s = { ...court, turn };
     expect(formatChineseNumber(nextExamYear(s) - getReignYear(s))).toBe(years);
     expect(examButton(s)).toBe(
@@ -695,7 +695,7 @@ describe('兵部', () => {
   };
   const war = (s: GameState): string => render({ screen: 'play', state: s, department: 'war' });
 
-  it('UC-WEB-007 兵部 lists 徵召士兵, 解甲歸田 and 操練軍隊 in order, all three enabled', () => {
+  it('UC-WEB-007j 兵部 lists 徵召士兵, 解甲歸田 and 操練軍隊 in order, all three enabled', () => {
     const html = war(court);
     let last = -1;
     for (const id of ['conscript-soldiers', 'release-soldiers', 'drill-troops']) {
@@ -708,7 +708,7 @@ describe('兵部', () => {
     expect(buttonOf(html, 'court-option-drill-troops')).not.toContain('disabled');
   });
 
-  it('UC-WEB-007 兵部 tags a used 徵召士兵, no recruits and no soldiers', () => {
+  it('UC-WEB-007f UC-WEB-007g 兵部 tags a used 徵召士兵, no recruits and no soldiers', () => {
     const used = conscriptSoldiers(court, step);
     if (!used.ok) throw new Error('rejected');
     const html = war(used.state);
@@ -723,7 +723,7 @@ describe('兵部', () => {
     expect(released).toContain(`>${uiText.noSoldiers}<`);
   });
 
-  it('UC-WEB-018 徵召士兵 screen shows the totals, picker and buttons', () => {
+  it('UC-WEB-018a 徵召士兵 screen shows the totals, picker and buttons', () => {
     const html = render({ screen: 'conscript', state: court, count: step });
     expect(html.indexOf('<header id="game-header"')).toBeLessThan(html.indexOf('<main id="conscript-screen">'));
     expect(html).toContain(`<h2>${uiText.conscriptHeading}</h2>`);
@@ -740,7 +740,7 @@ describe('兵部', () => {
     expect(buttonOf(top, 'count-up')).toContain('disabled');
   });
 
-  it('UC-WEB-019 解甲歸田 screen shows the total and releases all', () => {
+  it('UC-WEB-019a 解甲歸田 screen shows the total and releases all', () => {
     const html = render({ screen: 'discharge', state: court, count: step });
     expect(html).toContain('id="discharge-screen"');
     expect(html).toContain(`<h2>${uiText.dischargeHeading}</h2>`);
@@ -750,7 +750,7 @@ describe('兵部', () => {
     expect(html).toContain('id="back-to-court"');
   });
 
-  it('UC-WEB-020 idle drill screen', () => {
+  it('UC-WEB-020a idle drill screen', () => {
     const html = render({ screen: 'drill', state: court });
     expect(html.indexOf('<header id="game-header"')).toBeLessThan(html.indexOf('<main id="drill-screen">'));
     expect(html).toContain(`<h2>${uiText.drillHeading}</h2>`);
@@ -761,7 +761,7 @@ describe('兵部', () => {
     expect(html).toContain('id="back-to-court"');
   });
 
-  it('UC-WEB-020 running drill screen', () => {
+  it('UC-WEB-020b running drill screen', () => {
     const started = startDrill(court);
     if (!started.ok) throw new Error('rejected');
     const html = render({ screen: 'drill', state: started.state });
@@ -789,7 +789,7 @@ describe('工部', () => {
     return html.slice(at, html.indexOf('</button>', at));
   };
 
-  it('UC-WEB-007 工部 lists its four options with their tags', () => {
+  it('UC-WEB-007e 工部 lists its four options with their tags', () => {
     const html = render({ screen: 'play', state: court, department: 'works' });
     const ids = ['recruit-artisans', 'release-artisans', 'build', 'forge-weapons'];
     let last = -1;
@@ -805,7 +805,7 @@ describe('工部', () => {
     expect(buttonOf(html, 'court-option-forge-weapons')).toContain(`>${uiText.notYetOpen}<`);
   });
 
-  it('UC-WEB-007 after a 徵召, 徵召工匠 shows 本次已徵召 and 遣散工匠 is enabled', () => {
+  it('UC-WEB-007f after a 徵召, 徵召工匠 shows 本次已徵召 and 遣散工匠 is enabled', () => {
     const recruited = ok(recruitArtisans(court, step));
     const html = render({ screen: 'play', state: recruited, department: 'works' });
     const recruit = buttonOf(html, 'court-option-recruit-artisans');
@@ -814,7 +814,7 @@ describe('工部', () => {
     expect(buttonOf(html, 'court-option-release-artisans')).not.toContain('disabled');
   });
 
-  it('UC-WEB-007 with no one to recruit the tag is 無可徵之民', () => {
+  it('UC-WEB-007g with no one to recruit the tag is 無可徵之民', () => {
     const tiny: GameState = { ...court, regions: court.regions.map((r) => ({ ...r, stats: { ...r.stats, population: 0 } })) };
     expect(maxRecruit(tiny)).toBe(0);
     const html = render({ screen: 'play', state: tiny, department: 'works' });
@@ -823,7 +823,7 @@ describe('工部', () => {
     expect(recruit).toContain(`>${uiText.noRecruits}<`);
   });
 
-  it('UC-WEB-011 the recruit screen shows the totals, the picker and the buttons', () => {
+  it('UC-WEB-011a the recruit screen shows the totals, the picker and the buttons', () => {
     const html = render({ screen: 'recruit', state: court, count: step });
     expect(html.indexOf('<header id="game-header"')).toBeLessThan(html.indexOf('<main id="recruit-screen">'));
     expect(html).toContain(`<h2>${uiText.recruitHeading}</h2>`);
@@ -841,7 +841,7 @@ describe('工部', () => {
     expect(buttonOf(top, 'count-down')).not.toContain('disabled');
   });
 
-  it('UC-WEB-012 the release screen shows the total and idle 工匠', () => {
+  it('UC-WEB-012a the release screen shows the total and idle 工匠', () => {
     const s = ok(recruitArtisans(court, 3 * step));
     const html = render({ screen: 'release', state: s, count: step });
     expect(html).toContain('id="release-screen"');
@@ -859,7 +859,7 @@ describe('工部', () => {
     return html.slice(at, html.indexOf('</tr>', at));
   };
 
-  it('UC-WEB-013 the build screen lists every building in order', () => {
+  it('UC-WEB-013a the build screen lists every building in order', () => {
     const html = render({ screen: 'build', state: court });
     expect(html).toContain('id="build-screen"');
     expect(html).toContain(`<h2>${uiText.buildHeading}</h2>`);
@@ -882,7 +882,7 @@ describe('工部', () => {
     expect(html).toContain('id="artisan-idle"');
   });
 
-  it('UC-WEB-013 in-progress, paused and completed rows', () => {
+  it('UC-WEB-013b in-progress, paused and completed rows', () => {
     const b = court.works.buildings;
     const edit = (id: string, patch: object) => b.map((x) => (x.id === id ? { ...x, ...patch } : x));
     const progress = withWorks(court, edit('tiantan', { progress: 30000, assigned: 20000 }), 50000);
@@ -902,7 +902,7 @@ describe('工部', () => {
     expect(doneRow).not.toContain('data-assign');
   });
 
-  it('UC-WEB-013 with no idle 工匠 every plus button is disabled', () => {
+  it('UC-WEB-013c with no idle 工匠 every plus button is disabled', () => {
     const html = render({ screen: 'build', state: court });
     for (const b of gameText.buildings) expect(buttonOf(html, `assign-up-${b.id}`)).toContain('disabled');
     const staffed = withWorks(court, court.works.buildings, 50000);
@@ -910,7 +910,7 @@ describe('工部', () => {
     expect(buttonOf(open, 'assign-up-observatory')).not.toContain('disabled');
   });
 
-  it('UC-WEB-004 the summary shows wages and completed buildings only when present', () => {
+  it('UC-WEB-004i UC-WEB-004k the summary shows wages and completed buildings only when present', () => {
     const base = {
       screen: 'summary' as const,
       state: { ...state, turn: 1 },
@@ -937,7 +937,7 @@ describe('工部', () => {
     expect(html).toContain('id="summary-completed">落成：天壇、觀星臺<');
   });
 
-  it('UC-WEB-004 the wages line shows 工匠 wages and 兵餉', () => {
+  it('UC-WEB-004i the wages line shows 工匠 wages and 兵餉', () => {
     const base = {
       screen: 'summary' as const,
       state: { ...state, turn: 1 },
@@ -962,7 +962,7 @@ describe('工部', () => {
     expect(zero).not.toContain('summary-wages');
   });
 
-  it('UC-WEB-004 the training line shows only while drilling', () => {
+  it('UC-WEB-004j the training line shows only while drilling', () => {
     const base = {
       screen: 'summary' as const,
       state: { ...state, turn: 1 },
@@ -993,7 +993,7 @@ describe('戶部 screens', () => {
     return html.slice(at, html.indexOf('</button>', at));
   };
 
-  it('UC-WEB-007 戶部 lists its three options in order, all enabled', () => {
+  it('UC-WEB-007j 戶部 lists its three options in order, all enabled', () => {
     const html = render({ screen: 'play', state: court, department: 'revenue' });
     let last = -1;
     for (const id of ['adjust-taxes', 'extra-levy', 'budget-sheet']) {
@@ -1010,7 +1010,7 @@ describe('戶部 screens', () => {
     expect(buttonOf(after, 'court-option-extra-levy')).toContain(`<span class="court-option-tag">${uiText.levyUsed}</span>`);
   });
 
-  it('UC-WEB-014 tax screen', () => {
+  it('UC-WEB-014a tax screen', () => {
     const html = render({ screen: 'taxes', state: court });
     expect(html).toContain('id="tax-screen"');
     expect(html).toContain(`<p id="tax-hint">${uiText.taxHint}</p>`);
@@ -1026,14 +1026,14 @@ describe('戶部 screens', () => {
     expect(html).not.toMatch(new RegExp(`${gameText.statLabels.morale}[ ：]*\\d`));
   });
 
-  it('UC-WEB-014 renderTaxPreview', () => {
+  it('UC-WEB-014b renderTaxPreview', () => {
     const preview = renderTaxPreview(court, 'very-heavy', uiText, gameText);
     expect(preview.level).toBe('稅率：極重');
     expect(preview.expected).toBe(`${uiText.expectedTaxLabel}：${formatTaels(sum(court, 'very-heavy'))}`);
     expect(court.revenue.taxLevel).toBe('normal');
   });
 
-  it('UC-WEB-015 levy screen', () => {
+  it('UC-WEB-015a levy screen', () => {
     const before = render({ screen: 'levy', state: court });
     expect(before).toContain(`${formatTaels(levyAmount(court))}${uiText.levyHintSuffix}`);
     expect(before).toContain('id="confirm-levy"');
@@ -1047,7 +1047,7 @@ describe('戶部 screens', () => {
     expect(after).not.toContain('levy-hint');
   });
 
-  it('UC-WEB-016 budget sheet', () => {
+  it('UC-WEB-016a budget sheet', () => {
     const html = render({ screen: 'budget', state: court });
     expect(html).toContain(`<p id="budget-treasury">${gameText.statLabels.treasury}：${formatTaels(court.nation.treasury)}</p>`);
     expect(html).toContain(`<p id="budget-level">${uiText.currentTaxLabel}：平</p>`);
@@ -1073,7 +1073,7 @@ describe('祭祀 screens', () => {
     return html.slice(at, html.indexOf('</button>', at));
   };
 
-  it('UC-WEB-007 禮部 lists 祭祀 enabled and 外交 not yet open', () => {
+  it('UC-WEB-007e 禮部 lists 祭祀 enabled and 外交 not yet open', () => {
     const html = render({ screen: 'play', state: court, department: 'rites' });
     expect(buttonOf(html, 'court-option-hold-sacrifice')).not.toContain('disabled');
     expect(buttonOf(html, 'court-option-hold-sacrifice')).not.toContain('court-option-tag');
@@ -1087,7 +1087,7 @@ describe('祭祀 screens', () => {
     expect(after).toContain(gameText.actionPointLabels.dawn);
   });
 
-  it('UC-WEB-017 祭祀 screen', () => {
+  it('UC-WEB-017a 祭祀 screen', () => {
     const html = render({ screen: 'sacrifice', state: court });
     expect(html).toContain('id="sacrifice-screen"');
     expect(html).toContain(`<p id="sacrifice-hint">${uiText.sacrificeHint}</p>`);
