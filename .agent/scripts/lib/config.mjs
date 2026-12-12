@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { collidesWithIssueBranches, targetBranchProblem } from './branches.mjs';
+import { GATE_LEVELS, GATES } from './gates.mjs';
 
 export const CONFIG_VERSION = 1;
 export const AGENT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -12,6 +14,8 @@ const ROLES = ['planner', 'auditor', 'implementer', 'reviewer'];
 const MERGE_MODES = ['auto', 'manual'];
 const MERGE_METHODS = ['squash', 'merge', 'rebase'];
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+/** What happens to merged issues' plans: kept on the target branch, or removed by the next issue branch. */
+export const PLAN_MODES = ['keep', 'remove_merged'];
 /** Agent tools with an adapter in .github/actions/agent-run. */
 const RUNNERS = ['claude-code'];
 /** How the agent signs in, with the non-secret settings each needs. Secrets stay in GitHub secrets. */
@@ -35,6 +39,17 @@ const AGENT_ENV = [
 ];
 const MODULE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const MODULE_CODE = /^[A-Z][A-Z0-9]*$/;
+
+/** Seconds take-screenshots waits for features.screenshots.backend to accept connections. */
+export const DEFAULT_BACKEND_TIMEOUT = 60;
+
+/** Parses `host:port` (an IPv6 host goes in brackets: `[::1]:8081`). Null when it is not one. */
+export function parseAddress(text) {
+  const match = typeof text === 'string' ? /^(?:\[([0-9a-fA-F:.]+)\]|([A-Za-z0-9.-]+)):(\d{1,5})$/.exec(text) : null;
+  const port = Number(match?.[3]);
+  if (!match || port < 1 || port > 65535) return null;
+  return { host: match[1] ?? match[2], port };
+}
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isStringList = (value) => Array.isArray(value) && value.every((item) => typeof item === 'string' && item.length > 0);
@@ -61,12 +76,25 @@ export function validateConfig(raw) {
 
   need(raw.version === CONFIG_VERSION, `version must be ${CONFIG_VERSION}`);
   need(typeof raw.target_branch === 'string' && raw.target_branch.length > 0, 'target_branch must be a branch name');
+  if (typeof raw.target_branch === 'string' && collidesWithIssueBranches(raw.target_branch)) {
+    errors.push(targetBranchProblem(raw.target_branch));
+  }
 
   if (raw.merge !== undefined) {
     need(isObject(raw.merge), 'merge must be a mapping');
     if (isObject(raw.merge)) {
       need(raw.merge.mode === undefined || MERGE_MODES.includes(raw.merge.mode), `merge.mode must be one of ${MERGE_MODES.join(', ')}`);
       need(raw.merge.method === undefined || MERGE_METHODS.includes(raw.merge.method), `merge.method must be one of ${MERGE_METHODS.join(', ')}`);
+    }
+  }
+
+  need(raw.plans === undefined || PLAN_MODES.includes(raw.plans), `plans must be one of ${PLAN_MODES.join(', ')}`);
+
+  if (raw.gates !== undefined) {
+    need(isObject(raw.gates), 'gates must be a mapping');
+    for (const [gate, level] of Object.entries(isObject(raw.gates) ? raw.gates : {})) {
+      if (!GATES.includes(gate)) errors.push(`gates: unknown gate ${gate}. Gates are ${GATES.join(', ')}`);
+      else need(GATE_LEVELS.includes(level), `gates.${gate} must be one of ${GATE_LEVELS.join(', ')}`);
     }
   }
 
@@ -170,6 +198,22 @@ export function validateConfig(raw) {
     need(typeof screenshots.scenarios === 'string', 'features.screenshots.scenarios must be a path');
     need(isStringList(screenshots.ui_paths), 'features.screenshots.ui_paths must be a list of globs');
     need(typeof raw.commands?.build === 'string', 'commands.build is required when screenshots are enabled');
+    const { backend, backend_ready: ready, backend_timeout: timeout, entry } = screenshots;
+    if (backend !== undefined) {
+      need(typeof backend === 'string' && backend.trim().length > 0, 'features.screenshots.backend must be a command');
+      need(ready !== undefined, 'features.screenshots.backend_ready is required when backend is set');
+    } else {
+      need(ready === undefined && timeout === undefined, 'features.screenshots.backend_ready and backend_timeout need backend');
+    }
+    need(ready === undefined || parseAddress(ready) !== null, 'features.screenshots.backend_ready must be host:port, e.g. localhost:8081');
+    need(
+      timeout === undefined || (typeof timeout === 'number' && Number.isFinite(timeout) && timeout > 0),
+      'features.screenshots.backend_timeout must be a positive number of seconds',
+    );
+    need(
+      entry === undefined || (typeof entry === 'string' && !/^[a-z][a-z0-9+.-]*:|^\/\/|\s/i.test(entry)),
+      'features.screenshots.entry must be a path on the served app, e.g. diagram.html',
+    );
   }
   return errors;
 }
@@ -212,6 +256,8 @@ export function normalizeConfig(raw) {
     version: raw.version,
     target_branch: raw.target_branch,
     merge: { mode: raw.merge?.mode ?? 'auto', method: raw.merge?.method ?? 'squash' },
+    plans: raw.plans ?? 'keep',
+    gates: { plan: raw.gates?.plan ?? 'none', code: raw.gates?.code ?? 'none' },
     commands: { setup: raw.commands.setup ?? '', verify: raw.commands.verify, build: raw.commands.build ?? '' },
     spec: {
       architecture: raw.spec.architecture,
@@ -241,6 +287,10 @@ export function normalizeConfig(raw) {
         scenarios: screenshots.scenarios ?? '',
         ui_paths: screenshots.ui_paths ?? [],
         setup: screenshots.setup ?? '',
+        backend: screenshots.backend ?? '',
+        backend_ready: screenshots.backend_ready ?? '',
+        backend_timeout: screenshots.backend_timeout ?? DEFAULT_BACKEND_TIMEOUT,
+        entry: screenshots.entry ?? '/',
       },
     },
   };
@@ -267,6 +317,7 @@ export function configEnv(config) {
     TARGET_BRANCH: config.target_branch,
     MERGE_MODE: config.merge.mode,
     MERGE_METHOD: config.merge.method,
+    PLANS: config.plans,
     SETUP: config.commands.setup,
     VERIFY: config.commands.verify,
     BUILD: config.commands.build,
@@ -279,7 +330,7 @@ export function configEnv(config) {
     SCREENSHOTS_SETUP: config.features.screenshots.setup,
     // Whose issues, labels, reviews and commands the pipeline obeys.
     REVIEWERS: config.reviewers.join(','),
-    // Who is asked to review agent PRs. GitHub adds code owners of touched paths itself.
+    // The default owners: an issue's owner when it has no allowed assignee and no module owner applies.
     OWNERS: config.owners.join(','),
     AGENT_RUNNER: config.agent.runner,
     AGENT_LOGIN: config.agent.login,

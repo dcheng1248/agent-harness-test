@@ -9,6 +9,21 @@ export const isProtectedHarnessPath = (file) =>
 
 export const protectedChanges = (files) => files.filter(isProtectedHarnessPath);
 
+/** The link prepare-branch makes to the harness's dependencies. Versions up to 0.1.2 could commit it. */
+export const DEPENDENCY_LINK = '.agent/node_modules';
+
+/** The harness guard's failure message for the protected files a PR changed. */
+export function harnessGuardMessage(changed) {
+  const lines = [`Agent PRs may not change the harness. Changed:\n${changed.map((file) => `  ${file}`).join('\n')}`];
+  if (changed.includes(DEPENDENCY_LINK)) {
+    lines.push(
+      `${DEPENDENCY_LINK} is the link to the harness's dependencies that prepare branch makes, committed by mistake. ` +
+        `The next agent run on this branch removes it, or remove it yourself with \`git rm --cached ${DEPENDENCY_LINK}\` and push.`,
+    );
+  }
+  return lines.join('\n\n');
+}
+
 /** Reads the backticked paths listed under "## Core paths" in a brief. */
 export function declaredCorePaths(brief) {
   const section = /^## Core paths\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(brief)?.[1] ?? '';
@@ -39,7 +54,7 @@ export function classifyRisk(allFiles, { corePaths, rules, modules: moduleList =
     level = maxRisk(level, to);
     reasons.push(reason);
   };
-  const modules = new Set(files.map((file) => /^packages\/([^/]+)\//.exec(file)?.[1]).filter(Boolean));
+  const modules = new Set(files.map((file) => moduleOf(file, moduleList)?.name).filter(Boolean));
 
   if (files.some((file) => matchesAny(file, rules.high_paths ?? []))) raise('high', 'high-risk path changed');
   if (files.some(isProtectedHarnessPath)) raise('high', 'harness path changed');
