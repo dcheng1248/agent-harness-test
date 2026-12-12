@@ -7,6 +7,13 @@ merge:
   mode: auto
   method: merge
 
+# Skip your plan approval for low-risk plans, and your final review for low-risk PRs
+# whose issue an owner labelled skip-code-review. See "Skipping the plan gate" and
+# "Skipping code review" in docs/harness/operations.md.
+gates:
+  plan: low
+  code: low
+
 commands:
   setup: npm ci
   verify: npm run verify
