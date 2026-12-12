@@ -53,6 +53,7 @@ core_paths:
   - packages/core/src/model/army.ts
   - packages/core/src/model/calendar.ts
   - packages/core/src/model/catalog.ts
+  - packages/core/src/model/consorts.ts
   - packages/core/src/model/court.ts
   - packages/core/src/model/exam.ts
   - packages/core/src/model/notables.ts

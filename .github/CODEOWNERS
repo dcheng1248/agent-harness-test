@@ -15,6 +15,7 @@
 /packages/core/src/model/army.ts @dcheng1248
 /packages/core/src/model/calendar.ts @dcheng1248
 /packages/core/src/model/catalog.ts @dcheng1248
+/packages/core/src/model/consorts.ts @dcheng1248
 /packages/core/src/model/court.ts @dcheng1248
 /packages/core/src/model/exam.ts @dcheng1248
 /packages/core/src/model/notables.ts @dcheng1248
