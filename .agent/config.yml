@@ -7,6 +7,13 @@ merge:
   mode: auto
   method: merge
 
+# Skip your plan approval for low-risk plans, and your final review for low-risk PRs
+# whose issue an owner labelled skip-code-review. See "Skipping the plan gate" and
+# "Skipping code review" in docs/harness/operations.md.
+gates:
+  plan: low
+  code: low
+
 commands:
   setup: npm ci
   verify: npm run verify
@@ -42,7 +49,21 @@ modules:
 core_paths:
   - docs/architecture.md
   - packages/*/ARCHITECTURE.md
-  - packages/core/src/model/**
+  # Every model file except balance.ts: balance values are exact values, not structure.
+  - packages/core/src/model/army.ts
+  - packages/core/src/model/calendar.ts
+  - packages/core/src/model/catalog.ts
+  - packages/core/src/model/consorts.ts
+  - packages/core/src/model/court.ts
+  - packages/core/src/model/exam.ts
+  - packages/core/src/model/notables.ts
+  - packages/core/src/model/officials.ts
+  - packages/core/src/model/region.ts
+  - packages/core/src/model/revenue.ts
+  - packages/core/src/model/rites.ts
+  - packages/core/src/model/state.ts
+  - packages/core/src/model/stats.ts
+  - packages/core/src/model/works.ts
   - packages/core/src/index.ts
   - packages/content/src/schema.ts
 

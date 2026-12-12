@@ -12,7 +12,20 @@
 /packages/core/ARCHITECTURE.md @dcheng1248
 /packages/content/ARCHITECTURE.md @dcheng1248
 /packages/web/ARCHITECTURE.md @dcheng1248
-/packages/core/src/model/** @dcheng1248
+/packages/core/src/model/army.ts @dcheng1248
+/packages/core/src/model/calendar.ts @dcheng1248
+/packages/core/src/model/catalog.ts @dcheng1248
+/packages/core/src/model/consorts.ts @dcheng1248
+/packages/core/src/model/court.ts @dcheng1248
+/packages/core/src/model/exam.ts @dcheng1248
+/packages/core/src/model/notables.ts @dcheng1248
+/packages/core/src/model/officials.ts @dcheng1248
+/packages/core/src/model/region.ts @dcheng1248
+/packages/core/src/model/revenue.ts @dcheng1248
+/packages/core/src/model/rites.ts @dcheng1248
+/packages/core/src/model/state.ts @dcheng1248
+/packages/core/src/model/stats.ts @dcheng1248
+/packages/core/src/model/works.ts @dcheng1248
 /packages/core/src/index.ts @dcheng1248
 /packages/content/src/schema.ts @dcheng1248
 # END specwright
