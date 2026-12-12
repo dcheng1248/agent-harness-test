@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { runUrl } from './lib/actions.mjs';
+import { resolveIssueOwner, runUrl, stopForPerson } from './lib/actions.mjs';
+import { issueBranch } from './lib/branches.mjs';
 import { checkHelpers, countTasks, requiredImplementHelpers } from './lib/enforce.mjs';
-import { addLabels, api, comment, getState, git, labelNames, pushBranch, setStage, updateState } from './lib/github.mjs';
+import { api, getState, git, labelNames, pushBranch, setStage, updateState } from './lib/github.mjs';
 import { summarizeExecution } from './lib/metrics.mjs';
+import { removedPlanIssues, removedPlansNote, withRemovedPlansNote } from './lib/plans.mjs';
 import { reviewedThrough, taskReviews } from './lib/progress.mjs';
 
 const { ISSUE: issue, PR: pr, MODE: mode, BASE_SHA: base, IMPLEMENT_OUTPUT: raw, EXECUTION_FILE: executionFile } = process.env;
-const branch = `agent/issue-${issue}`;
+const branch = issueBranch(issue);
 let result = null;
 try {
   result = JSON.parse(raw);
@@ -47,7 +49,20 @@ function saveReviewedTasks() {
   const shortfall = checkHelpers(helpers, found.task - tasksBefore + 1, 'implement');
   if (shortfall) return { reason: shortfall };
   pushBranch(branch, sha);
+  noteRemovedPlans(sha);
   return { task: found.task, sha };
+}
+
+/** Keeps the PR description's line about removed plans in step with what was pushed. */
+function noteRemovedPlans(commit) {
+  try {
+    const { body } = api(`pulls/${pr}`);
+    const updated = withRemovedPlansNote(body, removedPlansNote(removedPlanIssues(issue, commit)));
+    if (updated !== (body ?? '')) api(`pulls/${pr}`, { method: 'PATCH', body: { body: updated } });
+  } catch (error) {
+    // Only the description's note; the pushed work and what follows matter more.
+    console.log(`::warning::Could not update the PR description's note on removed plans: ${error.message}`);
+  }
 }
 
 function stop(message) {
@@ -67,8 +82,7 @@ function stop(message) {
       note += done > 0 ? ` To continue from Task ${done + 1}, request changes on this PR.` : ' To retry, request changes on this PR.';
     }
   }
-  addLabels(pr, ['needs-human']);
-  comment(pr, `${message}\n\n${note}\n\nRun: ${runUrl()}`);
+  stopForPerson(pr, `${message}\n\n${note}\n\nRun: ${runUrl()}`, { owner: resolveIssueOwner(issue, { pr }), label: 'needs-human' });
   process.exit(1);
 }
 
@@ -82,7 +96,10 @@ if (git(['rev-parse', 'HEAD']) === base) stop('The implementer made no commits.'
 
 setStage(pr, 'stage:agent-review', labelNames(api(`pulls/${pr}`)));
 pushBranch(branch);
+noteRemovedPlans('HEAD');
 if (planMode) updateState(pr, { tasksDone: taskCount, tasksTotal: taskCount });
+// The pushed code shows which modules the PR touches, and the issue may have been reassigned: keep the PR's assignees in step.
+resolveIssueOwner(issue, { pr });
 for (const reply of result.thread_replies ?? []) {
   api(`pulls/${pr}/comments/${reply.comment_id}/replies`, { method: 'POST', body: { body: reply.body } });
 }

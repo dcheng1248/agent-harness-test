@@ -50,6 +50,8 @@ function prRecord(issue) {
     total_cost_usd: runs.reduce((sum, run) => sum + (run.cost_usd ?? 0), 0),
     trial_would_skip_plan_gate: state.riskPlan === 'low',
     trial_would_skip_final_approval: state.riskPlan === 'low' && finalRisk === 'low' && rounds === 0,
+    skipped_plan_gate: state.skippedPlanGate === true,
+    skipped_code_gate: state.skippedCodeGate === true,
   });
 }
 

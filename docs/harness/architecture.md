@@ -49,7 +49,7 @@ flowchart LR
   closed --> metrics
 ```
 
-- **`agent-dispatch.yml`** (`dispatch.mjs`) starts queued issues within `MAX_ACTIVE_ISSUES` and respects "blocked by" links. When a PR closes, it frees the issue's slot.
+- **`agent-dispatch.yml`** (`dispatch.mjs`) starts queued issues within `MAX_ACTIVE_ISSUES` and respects "blocked by" links. When a PR closes, it frees the issue's slot, and if the PR merged into the target branch, it closes the issue as completed.
 - **`agent-router.yml`** (`route.mjs` → `routeEvent` in `lib/decide.mjs`) turns your reviews, labels, `/answer` and `/resume` comments, and finished CI runs into the next step. It ignores people outside the config's reviewer list (see "Owners and reviewers" in `operations.md`).
 - **`agent-plan.yml`**: the planner writes `brief.md`, `tasks.md` and doc changes, and a fresh auditor checks them. On an audit failure the planner retries once. `after-plan.mjs` opens or updates the draft PR, or posts the questions.
 - **`agent-implement.yml`**: the implementer works task by task, with helper agents. `after-implement.mjs` pushes what passed review and moves the PR to agent review.
@@ -87,8 +87,10 @@ States are the labels `stage:planning`, `stage:plan-review`, `stage:implementing
 
 While `needs-human` is on, the router ignores CI results.
 
+**Who is told.** Each issue has an owner: its assignees who are owners or reviewers, else the owners of the modules its PR changes, else the default `owners` (`resolveOwner` in `lib/issue-owner.mjs`, pure and tested). Scripts resolve it afresh at each step, so reassigning the issue hands it over, and assign the agent PR to it. Every comment that adds `needs-human` or `needs-clarification`, plus the plan gate and the final review request, goes through `stopForPerson` in `lib/actions.mjs`, which puts the owner's mentions first. Labels alone notify nobody. Review requests go to the owner too. `test/stops.test.mjs` fails if a script adds either label another way.
+
 ## Labels
-- **On issues:** `ready-for-agent` (queue it), `agent:in-progress` (running), `needs-clarification` (waiting for `/answer`), `needs-human`.
+- **On issues:** `ready-for-agent` (queue it), `agent:in-progress` (running), `needs-clarification` (waiting for `/answer`), `needs-human`. The issue's owner is mentioned whenever either of the last two is added.
 - **On PRs:**
   - `stage:*`, `needs-human`, `risk:low|medium|high`
   - `review-round:N`, the failed rounds so far

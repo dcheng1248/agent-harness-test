@@ -11,15 +11,20 @@ export const STAGES = [
 export const MAX_REVIEW_ROUNDS = 3;
 export const GUARD_JOBS = ['agent-guard-harness', 'agent-guard-core-paths'];
 
-export const parseReviewers = (value = '') =>
+/** Issue priorities, highest first. Set with a `priority:<name>` label; dispatch starts higher ones first. */
+export const PRIORITIES = ['high', 'medium', 'low'];
+const DEFAULT_PRIORITY = 'medium';
+
+/** An issue's priority: the highest of its `priority:*` labels, or medium without one. */
+export const priorityOf = (labels) =>
+  PRIORITIES.find((priority) => labels.includes(`priority:${priority}`)) ?? DEFAULT_PRIORITY;
+
+export const parseReviewers =(value = '') =>
   value.split(',').map((name) => name.trim().toLowerCase()).filter(Boolean);
 
 const isReviewer = (actor, reviewers) => reviewers.includes(String(actor).toLowerCase());
 
-export const issueFromBranch = (ref = '') => {
-  const match = /^agent\/issue-(\d+)$/.exec(ref);
-  return match ? Number(match[1]) : null;
-};
+export { issueFromBranch } from './branches.mjs';
 
 export const stageOf = (labels) => labels.find((label) => STAGES.includes(label)) ?? null;
 
@@ -29,7 +34,14 @@ export const roundOf = (labels) =>
     return match ? Math.max(max, Number(match[1])) : max;
   }, 0);
 
-const blockerOpen = (blocker) => !(blocker.state === 'closed' && blocker.stateReason === 'completed');
+/**
+ * Whether a closed agent PR should close its issue. GitHub only acts on "Closes #N" for merges into the default
+ * branch, so the harness closes the issue itself once its PR merges into the target branch.
+ */
+export const shouldCloseIssue = ({ merged, baseBranch, targetBranch, issueState }) =>
+  merged && baseBranch === targetBranch && issueState === 'open';
+
+const blockerOpen =(blocker) => !(blocker.state === 'closed' && blocker.stateReason === 'completed');
 
 export function decideDispatch({ issues, maxActive, reviewers }) {
   const active = issues.filter((issue) => issue.labels.includes('agent:in-progress'));
@@ -37,7 +49,12 @@ export function decideDispatch({ issues, maxActive, reviewers }) {
   const eligible = [];
   const queued = issues
     .filter((issue) => issue.labels.includes('ready-for-agent') && !issue.labels.includes('agent:in-progress'))
-    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.number - b.number);
+    .sort(
+      (a, b) =>
+        PRIORITIES.indexOf(priorityOf(a.labels)) - PRIORITIES.indexOf(priorityOf(b.labels)) ||
+        Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+        a.number - b.number,
+    );
 
   for (const issue of queued) {
     const blockers = issue.blockers.filter(blockerOpen).map((blocker) => blocker.number);
@@ -56,6 +73,17 @@ export function decideDispatch({ issues, maxActive, reviewers }) {
   return { start: eligible.slice(0, slots), waiting: eligible.slice(slots), skipped };
 }
 
+/** The dispatch run's summary: what started, what waits, each with its priority, and what was skipped and why. */
+export function dispatchSummary(decision, issues) {
+  const priorities = new Map(issues.map((issue) => [issue.number, priorityOf(issue.labels)]));
+  const list = (numbers) => numbers.map((number) => `#${number} (${priorities.get(number) ?? DEFAULT_PRIORITY})`).join(', ') || 'none';
+  return [
+    `Started: ${list(decision.start)}`,
+    `Waiting for a free slot: ${list(decision.waiting)}`,
+    ...decision.skipped.map((item) => `Skipped #${item.number}: ${item.reason}`),
+  ].join('\n\n');
+}
+
 const hasReplan = (body = '') => /^\s*\/replan\b/m.test(body);
 
 const replan = () => [
@@ -69,26 +97,47 @@ const replan = () => [
 
 const approvePlan = () => [
   { type: 'removeLabel', label: 'plan-approved' },
+  { type: 'removeLabel', label: 'needs-human' },
   { type: 'setStage', stage: 'stage:implementing' },
   { type: 'runImplement', mode: 'plan' },
 ];
+
+/** One comment saying why an owner's review started nothing and what to do instead, so no review is ignored silently. */
+function ignoredReview(stage, needsHuman, state) {
+  const what = state === 'approved' ? 'This approval' : 'This review';
+  let why;
+  if (!stage) {
+    why = 'the PR has no `stage:*` label, so the router cannot tell what it is waiting for. Add the right stage label, then review again.';
+  } else if (!needsHuman) {
+    why = `the agent is still working on this PR (\`${stage}\`). Review again once it asks for your review.`;
+  } else if (stage === 'stage:agent-review') {
+    why = 'the PR is paused with `needs-human` at `stage:agent-review`, where approval does not merge. Fix the cause and comment `/resume`, or request changes.';
+  } else {
+    why = `the PR is paused with \`needs-human\` at \`${stage}\`, where approval does not merge. Request changes to retry.`;
+  }
+  return [{ type: 'comment', body: `${what} did not start anything: ${why} See \`docs/harness/troubleshooting.md\`.` }];
+}
 
 function routeReview({ pr, review, actor, reviewers }) {
   if (!pr.isAgent || !isReviewer(actor, reviewers)) return [];
   const stage = stageOf(pr.labels);
   const needsHuman = pr.labels.includes('needs-human');
   const { state, body, commitId } = review;
+  // A failed plan revision waits at plan review. A PR an older version left at stage:planning is treated the same.
+  const atPlanGate = stage === 'stage:plan-review' || (needsHuman && stage === 'stage:planning');
   // A stopped run also waits at the code gate, so you can send it back with Request changes.
   const atCodeGate =
     stage === 'stage:human-review' ||
     (needsHuman && (stage === 'stage:agent-review' || stage === 'stage:implementing'));
+  // A comment-only review, such as a reply in a thread, asks for nothing, so it needs no answer.
+  const isRequest = state === 'approved' || state === 'changes_requested' || hasReplan(body);
 
-  if (stage === 'stage:plan-review') {
+  if (atPlanGate) {
     if (state === 'approved') return approvePlan();
     if (state === 'changes_requested' || hasReplan(body)) return replan();
     return [];
   }
-  if (!atCodeGate) return [];
+  if (!atCodeGate) return isRequest ? ignoredReview(stage, needsHuman, state) : [];
   if (hasReplan(body) && state !== 'approved') return replan();
   if (state === 'changes_requested') {
     // A run that stopped before every task passed review continues the plan instead of revising code.
@@ -116,14 +165,30 @@ function routeReview({ pr, review, actor, reviewers }) {
     }
     return [{ type: 'enableAutoMerge', sha: pr.headSha }];
   }
-  return [];
+  return isRequest ? ignoredReview(stage, needsHuman, state) : [];
 }
 
+/**
+ * The reviews a revision acts on: every change request or `/replan` on the same commit as the latest one, oldest first.
+ * So a review given again after a failed run, which pushed nothing, keeps the earlier one.
+ * `reviews` are GitHub review objects, oldest first.
+ */
+export function reviewsToAddress(reviews) {
+  const requests = reviews.filter((item) => item.state === 'CHANGES_REQUESTED' || hasReplan(item.body ?? ''));
+  const latest = requests.at(-1);
+  return latest ? requests.filter((item) => item.commit_id === latest.commit_id) : [];
+}
+
+/** A failed CI or agent review round: retry, or stop for the owner after the last one. `mode` is `ci` or `review`. */
 export function failedRound(labels, mode) {
   const next = roundOf(labels) + 1;
   const actions = [{ type: 'setRound', round: next }, { type: 'bump', field: 'reviewRounds' }];
   if (next >= MAX_REVIEW_ROUNDS) {
-    return [...actions, { type: 'addLabel', label: 'needs-human' }, { type: 'requestReview' }];
+    const what = mode === 'ci' ? 'CI' : 'Agent review';
+    const body =
+      `${what} failed in round ${next} of ${MAX_REVIEW_ROUNDS}, so the agent stopped retrying and this needs your decision. ` +
+      failureHint('agent review');
+    return [...actions, { type: 'stop', label: 'needs-human', body }, { type: 'requestReview' }];
   }
   return [...actions, { type: 'setStage', stage: 'stage:implementing' }, { type: 'runImplement', mode }];
 }
@@ -135,8 +200,7 @@ function routeCi({ pr, sha, conclusion, failedJobs }) {
   if (conclusion === 'cancelled' || conclusion === 'skipped') return [];
   if (failedJobs.some((job) => GUARD_JOBS.includes(job))) {
     return [
-      { type: 'addLabel', label: 'needs-human' },
-      { type: 'comment', body: `A guard check failed: ${failedJobs.join(', ')}. This needs your decision.` },
+      { type: 'stop', label: 'needs-human', body: `A guard check failed: ${failedJobs.join(', ')}. This needs your decision.` },
       { type: 'requestReview' },
     ];
   }
@@ -201,11 +265,18 @@ export function routeEvent(event) {
   return [];
 }
 
-/** What to do after a failed run, by the workflow's STAGE_NAME. Matches docs/harness/troubleshooting.md. */
-export function failureHint(stage) {
+/** Where a failed plan run leaves its PR: a failed revision waits at plan review, as a stopped implementation waits at the code gate. */
+export const planFailureStage = (mode, pr) => (mode === 'revise' && pr ? 'stage:plan-review' : null);
+
+/**
+ * What to do after a failed run, by the workflow's STAGE_NAME and run mode. Matches docs/harness/troubleshooting.md.
+ * A failed plan revision is retried from the PR, which keeps the review. Only a failed first plan is requeued from the issue.
+ */
+export function failureHint(stage, mode) {
   if (stage === 'agent review' || stage === 'review') {
     return 'To rerun only the agent review, comment `/resume` on this PR. To send the code back to the implementer, request changes.';
   }
   if (stage === 'implement') return 'To retry, request changes on this PR.';
+  if (mode === 'revise') return 'To retry, request changes on this PR again; your review is kept.';
   return 'To retry, remove `needs-human` and `agent:in-progress` from the issue, then add `ready-for-agent`.';
 }
