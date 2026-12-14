@@ -1,10 +1,10 @@
 {
-  "version": "0.1.13",
+  "version": "0.1.14",
   "source": "dcheng1248/specwright",
   "files": {
     ".agent/.gitignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
     ".agent/brief-template.md": "19876dfa23d5106f0238cc6391b792b3c4357cb3b5f3595c11fba797cc1452c2",
-    ".agent/config.example.yml": "39b6dc2f7e9812034a6759aceb47461220552a92719cb3a0f508090a490a10d9",
+    ".agent/config.example.yml": "40c130c85d1ef474e0b894595f0a071dc6530f745bc21487121fa2154f5bce6d",
     ".agent/licenses/LICENSE.mattpocock-skills": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
     ".agent/licenses/LICENSE.superpowers": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
     ".agent/licenses/THIRD_PARTY.md": "e1a4b04cd3f1271e7db58d39414dedf242e0a352c96a0fecab2bf7132df8f88b",
@@ -16,7 +16,7 @@
     ".agent/schemas/review.json": "e8a1e6b4ce6cfc142bef8ff87824e9252e77cd8e2947d736c7fb4764cd3ad160",
     ".agent/scripts/after-implement.mjs": "76b45c2f6c75b73a32011447db04e08e4ec85e3bfedcbf4c435aa503cf31f8da",
     ".agent/scripts/after-plan.mjs": "fc45c2755056acbd75d159caef1721409c18e9576e41ff6fa677724f0d2d9b65",
-    ".agent/scripts/after-review.mjs": "887cee499b0800dfaebf65e30228231ccb790c21358e0eeb64338eed46b59ef2",
+    ".agent/scripts/after-review.mjs": "d74e191320eca91140a44c58f1f53c82e8a510d444d1515de5669c6333d09d92",
     ".agent/scripts/check-config.mjs": "9a85f1057160da31fdaf9b1e0f15b77576f82917cf567c4d9bca8f5d3dce7910",
     ".agent/scripts/check-core-paths.mjs": "3c68c58d718ab5c835f60ba67e8a8b34b40b6b77809dd9a15144f2ebe97d6174",
     ".agent/scripts/check-ids.mjs": "56ab535554515fd74a398d098fbd78656febe7ac538f1821e75c91c4e751a370",
@@ -43,6 +43,7 @@
     ".agent/scripts/lib/plans.mjs": "63772e8080b8371e091dd6d94bf5bfc5856797a9fe33c450fb9840ee60fe6e08",
     ".agent/scripts/lib/progress.mjs": "1afef837ec2bbf2eec2b38bafc278d53f4fc06d4a7e67adef30a4f4d82e94069",
     ".agent/scripts/lib/rules.mjs": "19d3209edaba0a6e5f2e57d410e82f0e566248628c7b2347e9216806a236c9dc",
+    ".agent/scripts/lib/rulesets.mjs": "34d548c783b0907e66a8ee4d5d084927b941c9cbaf64a4c2988a09c5d222d5b0",
     ".agent/scripts/lib/screenshots.mjs": "a9c935ab1efad7411ac5241f53bcc6bc707028ed2771b1f92bb9c1749a007dcb",
     ".agent/scripts/lib/store.mjs": "8fae0629397423088db00ddec3ba6382ce9e80fe71c131869982c95e4a28cfab",
     ".agent/scripts/post-screenshots.mjs": "78be5cf7cccd455b476013283c6a01030f5fd3f64b8d0b7bd7acb6d38271f5e1",
@@ -51,7 +52,7 @@
     ".agent/scripts/record-run.mjs": "0cda339b104774e0f6146109f70064b587978a70cc98c7c4444c490780e8b39c",
     ".agent/scripts/report-failure.mjs": "3ca3b8e868d09f1f6b47e492fadf40307537cabaf6f539abc4d713c2addab5ee",
     ".agent/scripts/route.mjs": "f5764771b102ac20fbe513edff77524de81e58a61fb6c1a37b009af65c1f66af",
-    ".agent/scripts/setup-repo.mjs": "c110d15559ac0a9303279ea2a3ee830b1077bd68d715fe346eb18f6602f48de0",
+    ".agent/scripts/setup-repo.mjs": "f106cf1d0884842f255093e72de4f2862b82b37dadbcaaae4837fc8924d8377b",
     ".agent/scripts/take-screenshots.mjs": "b00479dc11e3c5ec339e13157eeab1b3a234982556854c41c1797728ecb80895",
     ".claude/skills/harness-audit-plan/SKILL.md": "9c4b56d0a8a58a2c3ff1bff548128d5a13a6669ff1e2b2065f65c7bbd552877e",
     ".claude/skills/harness-implement-plan/SKILL.md": "e2f5f3f9143d186d05e949bed003878fa5a27a8e4a43f93c2e3852946943f870",
@@ -91,10 +92,10 @@
     "docs/harness/adapter.md": "e7744b5c53206fbecb7742a51efd8fcb4884fac9d1509034b2f3f01647f52d24",
     "docs/harness/architecture.md": "52e79e8a9d2b88d326fbda50afe4a3cebbd739188886eccd78584b6cb573045d",
     "docs/harness/auth.md": "3942ff20dff0fb1b39ef2d987dd2358cbcf51ff7b78643abc519efc13460d82b",
-    "docs/harness/operations.md": "4ba9ce4f23e0b57581e001cca21b83a59d07d1cfa2ca87108fee3b5e3200b46b",
+    "docs/harness/operations.md": "9510743c16aa183a6b4259963dcd2f74bff0cdd5468cc23ca7d75c62775c1829",
     "docs/harness/risk-rules.md": "6ea09f1c805136d20ecbc9b103aa20cc3b14158504424c63ac69df64ea7a7d2f",
-    "docs/harness/setup.md": "f8bac1060bebeafc1361c3f3ff208bc8d1b76bd34f5e3aefa0db292f80aa02fa",
+    "docs/harness/setup.md": "5b24a18b7cbe449bdc2523e0cee10c95edbbfa4590ca98b1135e888c9c4e2fc4",
     "docs/harness/spec.md": "68290b1c44a8131d2458f70ded269b776943cf8c7a4979c57eaf46c771acdb19",
-    "docs/harness/troubleshooting.md": "09a436a637c96006a787b1949a4348d09fa105c86f76f0283fbc49e4b3d02ec4"
+    "docs/harness/troubleshooting.md": "0db6c5169b266b3c63baf45f28cceeb36cd9ab0686963a2dfba525e752a91d06"
   }
 }
