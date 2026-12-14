@@ -92,6 +92,7 @@ agent:
 
 features:
   metrics: true
+  review_manual_pr: auto
   screenshots:
     enabled: true
     dist: packages/web/dist
