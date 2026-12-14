@@ -42,6 +42,7 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 ## UC-CONTENT-006 名妃
 - **UC-CONTENT-006a List:** `famousConsorts` lists about thirty famous historical consorts in historical order, each with a unique kebab-case ID and a unique name of two to four Han characters, built like the 名臣 list.
 - **UC-CONTENT-006b Names:** A name is the person's recorded personal name, or a fitting made-up one where history records none. It never contains a title such as 皇后 or 妃.
+- **UC-CONTENT-006c Portrait** (planned): An entry may name a portrait. None does yet, so every consort shows the placeholder.
 
 ## Text rules
 - Every `core` registry entry has text, enforced by the types.
@@ -51,6 +52,7 @@ Status is `planned` or `implemented`. An `implemented` use case must be referenc
 - `legionNamePool` holds 軍團 names in a martial style, without the 軍 suffix. Entries are unique, each passes `isValidLegionName`, and there are far more than the suggestions a screen shows.
 - Every court option in `COURT_OPTION_IDS` has a name, including 兵部's 組建軍團 and 調兵遣將.
 - Every 位分 in `CONSORT_RANK_IDS` has a name, and 寵愛 has a stat label.
+- Every interaction in `CONSORT_VISIT_IDS` has a name: 閒談 and 侍寢.
 
 ## Formatting
 Format functions in `src/format.ts` turn numbers and changes into player-facing text:

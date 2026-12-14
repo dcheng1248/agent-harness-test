@@ -35,6 +35,8 @@ classDiagram
     number baseAge
     ConsortRankId rank
     number favor
+    number or null giftedTurn
+    number or null rankChangedTurn
   }
   class ConsortData {
     string id
@@ -171,7 +173,7 @@ classDiagram
 - `revenue` holds 戶部's state. `taxLevel` is the national tax rate, a `TaxLevelId`; a new game starts at `'normal'` (平). `leviedTurn` is the `turn` of the last 額外徵稅, or `null` before the first; 額外徵稅 is used this half-season when it equals `turn`. The rules live in `src/rules/revenue.ts`.
 - `rites` holds 禮部's state, typed `Rites` in `src/model/rites.ts`. `sacrificeTurn` is the `turn` of the last 祭祀, or `null` before the first. 祭祀 has been held this reign year when the reign year of `sacrificeTurn` equals the current one (`sacrificedThisYear`), the same pattern as `exam.turn`; nothing resets it. 祭祀 was held during the current 早朝 when it equals `turn`, which `returnToMap` reads to decide whether 午 is spent too. A later disaster system reads `sacrificedThisYear`. The rules live in `src/rules/rites.ts`.
 - `army` holds 兵部's state, typed `Army` in `src/model/army.ts`. `soldiers` is the nation's one soldier count (not per region); a new game starts at `BALANCE.army.startingSoldiers`. `training` is the army's training value, a whole number from 0 to `BALANCE.army.maxTraining`; a new game starts at `BALANCE.army.startingTraining`. `conscriptedTurn` is the `turn` of the last 徵召士兵, or `null` before the first; 徵召士兵 is used this half-season when it equals `turn`. `drillStartTurn` is the `turn` the last 操練軍隊 started in, or `null` before the first. The half-seasons of drill left (`drillTurnsLeft`) are derived from it and `BALANCE.army.drillTurns`, not stored. The rules live in `src/rules/army.ts`. `soldiers` and `training` are the national pool only. `legions` holds every 軍團 that exists, typed `Legion` in `src/model/army.ts`, in the order they were formed; a disbanded 軍團 is removed. `legionsFormed` counts every 軍團 ever formed and gives the next ID, so IDs are never reused. In a `Legion`, `general` is the ID of the leading official, `region` the region it is in now, `movedTurn` the `turn` of its last move or `null`, and `route` is `null` while it is stationed, or, while it is returning, the region IDs still to enter, ending with the capital. Whether an official is 賦閑 is derived: no post and no `Legion.general` equal to their ID. The 軍團 rules live in `src/rules/legions.ts`.
-- `consorts` holds every consort of the 後宮, typed `Consort` in `src/model/consorts.ts`, in the order they joined. `id` is the 名妃 ID for a 名妃, so whether a 名妃 is in the 後宮 is found by searching `consorts`, the way `Official.notable` works. `baseAge` is the consort's age in 元年; the current age is derived. `rank` is the 位分, a `ConsortRankId`; at most one consort holds `EMPRESS_RANK`. `favor` is the 寵愛, within the `favor` bounds of `STAT_REGISTRY`. The rules live in `src/rules/consorts.ts`.
+- `consorts` holds every consort of the 後宮, typed `Consort` in `src/model/consorts.ts`, in the order they joined. `id` is the 名妃 ID for a 名妃, so whether a 名妃 is in the 後宮 is found by searching `consorts`, the way `Official.notable` works. `baseAge` is the consort's age in 元年; the current age is derived. `rank` is the 位分, a `ConsortRankId`; at most one consort holds `EMPRESS_RANK`. `favor` is the 寵愛, within the `favor` bounds of `STAT_REGISTRY`. `giftedTurn` is the `turn` of her last 賞賜 and `rankChangedTurn` the `turn` of her last 位分 change, each `null` before the first; each is used this half-season when it equals `turn`, the same pattern as `revenue.leviedTurn`. The rules live in `src/rules/consorts.ts`.
 - `dead` is set when the emperor dies. A dead state accepts no action.
 
 Derived values are never stored:
@@ -258,10 +260,15 @@ const CONSORT_RANK_IDS = [/* 位分, highest first */] as const;
 type ConsortRankId = (typeof CONSORT_RANK_IDS)[number];
 const EMPRESS_RANK: ConsortRankId; // 皇后, the first entry of CONSORT_RANK_IDS
 interface ConsortData { id: string; name: string } // a 名妃
-interface Consort { id: string; name: string; baseAge: number; rank: ConsortRankId; favor: number }
+interface Consort { id: string; name: string; baseAge: number; rank: ConsortRankId; favor: number; giftedTurn: number | null; rankChangedTurn: number | null }
+const CONSORT_VISIT_IDS = ['chat', 'night'] as const; // 閒談, 侍寢
+type ConsortVisitId = (typeof CONSORT_VISIT_IDS)[number];
 ```
 
 `createInitialState` draws the 皇后 from a stream derived from the seed (`seed ^ constant`), leaving `rngState` untouched like the buildings, with the drawing helper in `src/rules/consorts.ts`. The helper takes the 名妃 list and the consorts already in the 後宮, and leaves those out, so 選妃 (UC-CORE-008) can reuse it. Adding a 名妃 means adding one data entry; no `core` code changes.
+
+## Spending an action point
+`takeAction` and `visitConsort` both spend the current action point through one helper in `src/rules/turn.ts` (`spendActionPoint`). It takes the state with the action's effects already applied, puts the player on the map at the next action point, and runs the death check and, after the last action point, the turn end (UC-CORE-012f). A later rule that spends an action point outside a palace reuses it.
 
 ## Posts
 Posts are derived, not stored: `listPosts(state)` builds them from the post registries and the player's regions. A `PostId` is one of:
@@ -287,6 +294,7 @@ Registries are data. Adding a stat, palace, action, department or court option m
 |---|---|
 | `STAT_REGISTRY` | Every stat, with its owner (emperor, nation, region, official or consort) and its bounds. `EMPEROR_STAT_IDS`, `NATION_STAT_IDS`, `REGION_STAT_IDS`, `OFFICIAL_STAT_IDS` and `CONSORT_STAT_IDS` list each owner's stats, and `STAT_IDS` lists all of them. |
 | `CONSORT_RANK_IDS` | The 位分, highest first, in `src/model/consorts.ts`. `EMPRESS_RANK` is the first. |
+| `CONSORT_VISIT_IDS` | The interactions that spend an action point (閒談, 侍寢), in `src/model/consorts.ts`. Each one's 寵愛 gain is in `BALANCE.consorts`. |
 | `HALF_SEASONS` | The half-seasons of a year, in order |
 | `ACTION_POINTS` | The action points of a turn, in order |
 | `CATALOG.palaces` | Each palace and the actions it offers |
@@ -356,10 +364,25 @@ interface TurnEnd { aging: number; totals: StatChange[]; economy: EconomyReport;
 type ActionOutcome =
   | { ok: false; reason: ActionRejection; state: GameState }
   | { ok: true; state: GameState; changes: StatChange[]; turnEnd: TurnEnd | null };
+type ConsortRejection =
+  | 'dead' | 'not-on-map' | 'unknown-consort'
+  | 'already-gifted' | 'cannot-afford'
+  | 'already-ranked' | 'unknown-rank' | 'same-rank' | 'empress-taken';
+type ConsortVisitOutcome =
+  | { ok: false; reason: ConsortRejection; state: GameState }
+  | { ok: true; state: GameState; favor: number; turnEnd: TurnEnd | null }; // favor: applied 寵愛 change
+type ConsortOutcome =
+  | { ok: false; reason: ConsortRejection; state: GameState }
+  | { ok: true; state: GameState; favor: number }; // applied 寵愛 change; 0 for setConsortRank
 
 function createInitialState(seed: number, eraName: string, regions: readonly RegionData[], names: NamePool, buildings?: readonly BuildingData[], famousConsorts?: readonly ConsortData[]): GameState; // buildings and famousConsorts default to []
 function consortAge(state: Pick<GameState, 'turn'>, consort: Consort): number;
 function consortsByRank(state: Pick<GameState, 'consorts'>): Consort[]; // highest 位分 first, joining order within a 位分
+function visitConsort(state: GameState, consortId: string, visit: ConsortVisitId): ConsortVisitOutcome;
+function canBestowGift(state: GameState, consortId: string): boolean;
+function bestowGift(state: GameState, consortId: string): ConsortOutcome;
+function canSetConsortRank(state: GameState, consortId: string, rank: ConsortRankId): boolean;
+function setConsortRank(state: GameState, consortId: string, rank: ConsortRankId): ConsortOutcome;
 function canEnterPalace(state: GameState, palaceId: PalaceId): boolean;
 function isMorningCourt(state: GameState): boolean;
 function listPosts(state: GameState): PostInfo[];
