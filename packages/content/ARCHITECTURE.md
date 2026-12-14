@@ -4,18 +4,18 @@ Owns Traditional Chinese text and event data. `src/schema.ts` defines the shapes
 
 Behaviour is described in `USE_CASES.md`. The text itself, and all data values, live in the source files and are not repeated in docs.
 
-Data flow: content is plain data and text formatting, read by `web`. Text for `core` registries is keyed by the `core` IDs (`StatId`, `PalaceId`, `ActionId`, `ActionPointId`, `HalfSeasonId`, `DepartmentId`, `CourtOptionId`, `TaxLevelId`), with `Record<Id, …>` types, so a new registry entry without text fails the type check. Region data is typed with `core`'s `RegionData`, and the official name pool with `core`'s `NamePool`; `web` passes both to `createInitialState`. The 名臣 list is typed with `core`'s `NotableData`; `web` passes it, with the name pool, to `core`'s `recommend` and `holdExam`. The building list is typed as `BuildingEntry`, which extends `core`'s `BuildingData`; `web` passes it to `createInitialState`. The 名妃 list is typed with `core`'s `ConsortData`; `web` passes it to `createInitialState` too. 位分 text is keyed by `core`'s `ConsortRankId`. Post text is keyed by `core`'s post registry IDs (`CentralPostId`, `MinistryRankId`, `RegionOfficeId`).
+Data flow: content is plain data and text formatting, read by `web`. Text for `core` registries is keyed by the `core` IDs (`StatId`, `PalaceId`, `ActionId`, `ActionPointId`, `HalfSeasonId`, `DepartmentId`, `CourtOptionId`, `TaxLevelId`), with `Record<Id, …>` types, so a new registry entry without text fails the type check. Region data is typed with `core`'s `RegionData`, and the official name pool with `core`'s `NamePool`; `web` passes both to `createInitialState`. The 名臣 list is typed with `core`'s `NotableData`; `web` passes it, with the name pool, to `core`'s `recommend` and `holdExam`. The building list is typed as `BuildingEntry`, which extends `core`'s `BuildingData`; `web` passes it to `createInitialState`. The 名妃 list is typed as `FamousConsortEntry`, which extends `core`'s `ConsortData`; `web` passes it to `createInitialState` too. 位分 text is keyed by `core`'s `ConsortRankId`, and 閒談 and 侍寢 text by `core`'s `ConsortVisitId`. Post text is keyed by `core`'s post registry IDs (`CentralPostId`, `MinistryRankId`, `RegionOfficeId`).
 
 ```mermaid
 flowchart LR
-  core -->|IDs and types, RegionData, NamePool, NotableData, BuildingData, ConsortData, PostInfo| content
+  core -->|IDs and types, RegionData, NamePool, NotableData, BuildingData, ConsortData, ConsortVisitId, PostInfo| content
   content -->|uiText, gameText with regions, nations, officialNames, notables, buildings and famousConsorts, format functions| web
   web -->|region data, name pool, 名臣 data, building data, 名妃 data, 軍團 name pool| core
 ```
 
 ## Exports
 - `uiText`: screen labels and fixed lines, keyed by name.
-- `gameText`: text for `core` registries (`statLabels`, `actionPointLabels`, `halfSeasonLabels`, `palaces` with a name, a description (required for every palace except 宣政殿, enforced by the type) and the alt text of the palace's background image (`imageAlt`), `actions` with a name, `departments` with a short `label` for its button and its full `name`, `courtOptions` with a name, `taxLevels` with a name, `centralPosts`, `ministryRanks` and `regionOffices` with a name, `consortRanks` with a name), the 年號 pool (`eraNamePool`), the 軍團 name pool (`legionNamePool`, two-character names without 軍), the regions (`regions`, `readonly RegionEntry[]`), the nations (`nations`, `readonly NationEntry[]`, in `src/nations.ts`), the official name pool (`officialNames`, a `NamePool`, in `src/officialNames.ts`), the 名臣 list (`notables`, `readonly NotableData[]`, in `src/notables.ts`), the building list (`buildings`, `readonly BuildingEntry[]`, in `src/buildings.ts`), and the 名妃 list (`famousConsorts`, `readonly ConsortData[]`, in `src/famousConsorts.ts`).
+- `gameText`: text for `core` registries (`statLabels`, `actionPointLabels`, `halfSeasonLabels`, `palaces` with a name, a description (required for every palace except 宣政殿, enforced by the type) and the alt text of the palace's background image (`imageAlt`), `actions` with a name, `departments` with a short `label` for its button and its full `name`, `courtOptions` with a name, `taxLevels` with a name, `centralPosts`, `ministryRanks` and `regionOffices` with a name, `consortRanks` with a name, `consortVisits` with a name), the 年號 pool (`eraNamePool`), the 軍團 name pool (`legionNamePool`, two-character names without 軍), the regions (`regions`, `readonly RegionEntry[]`), the nations (`nations`, `readonly NationEntry[]`, in `src/nations.ts`), the official name pool (`officialNames`, a `NamePool`, in `src/officialNames.ts`), the 名臣 list (`notables`, `readonly NotableData[]`, in `src/notables.ts`), the building list (`buildings`, `readonly BuildingEntry[]`, in `src/buildings.ts`), and the 名妃 list (`famousConsorts`, `readonly FamousConsortEntry[]`, in `src/famousConsorts.ts`).
 - `formatPostName(post: PostInfo)` in `src/format.ts` builds a post's full name from that text.
 - Format functions in `src/format.ts`. They are pure.
 
@@ -52,7 +52,15 @@ The map colour is the one colour kept in `content` rather than `web`'s `src/styl
 `src/officialNames.ts` builds `officialNames.reserved` from this list's names, so adding a 名臣 also reserves the name.
 
 ## 名妃
-`src/famousConsorts.ts` holds the 名妃 list, one entry per line, like the 名臣 list. Each entry is a `core` `ConsortData` as it is: an ID and a Chinese name, with no title. Nothing else about a 名妃 is data yet; the 位分, age and 寵愛 are set by `core` on joining the 後宮. `formatConsortTitle(rank, name)` in `src/format.ts` puts the 位分's name before the name.
+`src/famousConsorts.ts` holds the 名妃 list, one entry per line, like the 名臣 list. Each entry is a `FamousConsortEntry`: `core`'s `ConsortData` (an ID and a Chinese name, with no title) plus an optional portrait.
+
+```ts
+interface FamousConsortEntry extends ConsortData {
+  portrait?: string; // key of her portrait in web's CONSORT_PORTRAITS; absent when she has none
+}
+```
+
+`content` holds no images, since `web` owns image assets: `portrait` only names the image, and `web` maps the key to the imported file. When it is absent, or `web` has no image for it, `web` shows a shared placeholder with `uiText` alt text. The 位分, age and 寵愛 are set by `core` on joining the 後宮. `formatConsortTitle(rank, name)` in `src/format.ts` puts the 位分's name before the name.
 
 ## Buildings
 `src/buildings.ts` holds the building list, one entry per line so it reads as a table. Each entry is a `BuildingEntry`: `core`'s `BuildingData` plus text and a category tag.

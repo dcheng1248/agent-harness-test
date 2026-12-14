@@ -32,6 +32,7 @@ These hold for every screen below:
 | UC-WEB-021 | 組建軍團畫面 | implemented |
 | UC-WEB-022 | 調兵遣將畫面 | implemented |
 | UC-WEB-023 | 後宮畫面 | implemented |
+| UC-WEB-024 | 妃嬪畫面：畫像、閒談、侍寢、賞賜與晉退位分 | planned |
 
 ## UC-WEB-001 Title screen
 The palace image, with the game title written on a decorative scroll over its top centre. There is no animation.
@@ -182,8 +183,21 @@ The palace image, with the game title written on a decorative scroll over its to
 - **UC-WEB-023a Button:** The palace map has a 後宮 button on the image between 養心殿 and 御花園. It is not a palace: it has no background image, no actions and no "closed" state.
 - **UC-WEB-023b Opening:** The button opens the 後宮 screen at any action point. Opening and leaving use no action point and change no game state. It can't be opened once the emperor has died.
 - **UC-WEB-023c Consort list:** The screen shows a heading and one button per consort, labelled with `formatConsortTitle`, highest 位分 first (`consortsByRank`).
-- **UC-WEB-023d No interaction yet:** Every consort button is disabled. Talking with the 皇后 comes later (UC-CORE-002).
+- **UC-WEB-023d Consort buttons:** Every consort button is enabled and opens her screen (UC-WEB-024).
 - **UC-WEB-023e Back:** 返回 returns to the palace map.
+
+## UC-WEB-024 妃嬪
+- **UC-WEB-024a Opening:** Clicking a consort on the 後宮 screen opens her screen. Opening and leaving use no action point and change no game state.
+- **UC-WEB-024b Layout:** The header, then her portrait on the left and, on the right, her title (`formatConsortTitle`), age and 寵愛. On a narrow screen the portrait sits above.
+- **UC-WEB-024c Portrait:** Her portrait when her 名妃 entry names one `web` has, otherwise the shared placeholder with alt text from `content`.
+- **UC-WEB-024d 閒談 and 侍寢:** Each button spends the action point and shows the action result with the interaction's name, her title and her 寵愛 change. After the last action point it shows the turn summary instead, or the ending.
+- **UC-WEB-024e After a visit:** The result's 繼續 goes to the palace map, at the next action point.
+- **UC-WEB-024f 賞賜:** The button names the cost in 國庫. Clicking it stays on her screen, with her new 寵愛, the new 國庫 in the header and a line giving the 寵愛 change.
+- **UC-WEB-024g 賞賜 unavailable:** Disabled with an "already bestowed" tag once used for her this half-season, or a "國庫 short" tag when 國庫 can't pay.
+- **UC-WEB-024h 位分 list:** One button per 位分, highest first, her current one marked. Each 位分 `canSetConsortRank` refuses is disabled.
+- **UC-WEB-024i 位分 used:** Once her 位分 was changed this half-season, a line says so and every 位分 button is disabled.
+- **UC-WEB-024j Changing 位分:** Clicking an enabled 位分 sets it and stays on her screen, with her new title.
+- **UC-WEB-024k Back:** 返回 returns to the 後宮 screen, which lists her under her new 位分.
 
 ## Screen flow
 ```mermaid
@@ -242,6 +256,12 @@ stateDiagram-v2
   atlas --> play: back to 崇文館
   play --> harem: 後宮, on the map
   harem --> play: 返回, to the map
+  harem --> consort: click a consort
+  consort --> consort: 賞賜, change 位分
+  consort --> harem: 返回
+  consort --> result: 閒談 or 侍寢, not the last action of the turn
+  consort --> summary: 閒談 or 侍寢, last action of the turn
+  consort --> ending: 閒談 or 侍寢, then death from aging
   play --> result: not the last action of the turn
   play --> summary: last action of the turn
   result --> play: 繼續

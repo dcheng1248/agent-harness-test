@@ -7,7 +7,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 | ID | Use case | Status |
 |---|---|---|
 | UC-CORE-001 | 皇帝起始屬性：健康、學識、才藝、魄力 | implemented |
-| UC-CORE-002 | 與皇后互動 | planned |
+| UC-CORE-002 | 與妃嬪互動：閒談、侍寢、賞賜與晉退位分 | planned |
 | UC-CORE-003 | 舉行早朝：只在朝時進入宣政殿，耗用該行動點 | implemented |
 | UC-CORE-004 | 任命官員：官員、官位、賦閑與任命 | implemented |
 | UC-CORE-005 | 處理政事 | planned |
@@ -38,6 +38,20 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 ## UC-CORE-001 Starting state
 - **UC-CORE-001a Starting stats:** Each emperor stat starts at `BALANCE.startingStats.min`. The rest of `BALANCE.startingStats.budget` is split by seeded weights, capped at `BALANCE.startingStats.max`, so the stats always add up to the budget.
 - **UC-CORE-001b New game:** A new game starts at 元年 春上, at 朝, on the map. The same seed always gives the same starting state.
+
+## UC-CORE-002 與妃嬪互動
+- **UC-CORE-002a 閒談:** `visitConsort` with 閒談 raises the consort's 寵愛 by its entry in `BALANCE.consorts.visitFavor`. It spends the current action point like an action (UC-CORE-012e): the player is on the map at the next action point, and the turn ends after the last one (UC-CORE-012f).
+- **UC-CORE-002b 侍寢:** 侍寢 works like 閒談, but its `BALANCE.consorts.visitFavor` entry is larger.
+- **UC-CORE-002c At 朝:** 閒談 and 侍寢 are allowed at any action point. Used at 朝, they spend 朝, so there is no 早朝 that half-season.
+- **UC-CORE-002d Variance:** Every 寵愛 gain gets the seeded variance of UC-CORE-012e, then is clamped to 寵愛's bounds. The applied change is reported.
+- **UC-CORE-002e 賞賜:** `bestowGift` takes `BALANCE.consorts.giftCost` from 國庫 and raises 寵愛 by `BALANCE.consorts.giftFavor`, the largest gain. It uses no action point.
+- **UC-CORE-002f 賞賜 limit:** `canBestowGift` is true once per consort per half-season, while 國庫 holds at least the cost.
+- **UC-CORE-002g Changing 位分:** `setConsortRank` sets the consort to any other 位分, higher or lower, once per consort per half-season. It uses no action point and leaves 寵愛 unchanged.
+- **UC-CORE-002h 皇后 seat:** Promotion to 皇后 is allowed only while no consort is 皇后. The 皇后 may be demoted, leaving the seat empty, and anyone may fill it later.
+- **UC-CORE-002i Rank check:** `canSetConsortRank` tells whether a 位分 can be set now, following UC-CORE-002g and UC-CORE-002h.
+- **UC-CORE-002j Interaction rejected:** Any interaction, when the emperor is dead, the player is not on the map, or the consort is unknown.
+- **UC-CORE-002k 賞賜 rejected:** Already given to her this half-season, or 國庫 below the cost.
+- **UC-CORE-002l 位分 change rejected:** Already changed for her this half-season, an unknown 位分, her current 位分, or 皇后 while another consort holds it.
 
 ## UC-CORE-003 早朝
 - **UC-CORE-003a Only at 朝:** 宣政殿 can be entered only at 朝, the first action point of each half-season.
@@ -191,7 +205,7 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 - **UC-CORE-028b 位分:** 位分 are ranked in `CONSORT_RANK_IDS`, highest first. There is at most one 皇后.
 - **UC-CORE-028c Starting 皇后:** A new game draws one 皇后 from content's 名妃 list with a stream derived from the seed, and `rngState` is unchanged, so a seed still gives the same stats and officials and every later outcome is unchanged. With an empty list there is no consort.
 - **UC-CORE-028d No repeats:** A 名妃 already in the 後宮 is never drawn again.
-- **UC-CORE-028e 寵愛:** 寵愛 stays within its `STAT_REGISTRY` bounds. It starts at `BALANCE.consorts.startingFavor` and doesn't change yet.
+- **UC-CORE-028e 寵愛:** 寵愛 stays within its `STAT_REGISTRY` bounds. It starts at `BALANCE.consorts.startingFavor` and changes only through interactions (UC-CORE-002), never at a turn end.
 - **UC-CORE-028f Age:** A consort's age in 元年 is `BALANCE.ascensionAge` plus or minus up to `BALANCE.consorts.ageSpread`, drawn with the seed. It goes up with the reign year, like the emperor's, and has no effect yet: no illness and no death.
 - **UC-CORE-028g By 位分:** `consortsByRank` lists the consorts highest 位分 first, and in joining order within a 位分.
 
@@ -200,6 +214,9 @@ Every action below that is "rejected" leaves the state unchanged, and its checks
 stateDiagram-v2
   [*] --> Map: createInitialState
   Map --> Palace: enterPalace
+  Map --> Map: bestowGift or setConsortRank, once per consort per half-season
+  Map --> Map: visitConsort, not the last action point
+  Map --> TurnEnd: visitConsort, last action point
   Palace --> Map: returnToMap
   Map --> Court: enterPalace 宣政殿, at 朝 only
   Court --> Court: appointOfficial
